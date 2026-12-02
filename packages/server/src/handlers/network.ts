@@ -1,5 +1,6 @@
 import { EgressInfo, ProxyResponse } from "@opencode/protocol/groups/network"
 import { InvalidRequestError } from "@opencode/protocol/errors"
+import { SubscriptionProxy } from "@opencode/core/network/subscription-proxy"
 import { Effect, Schema } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import fs from "fs"
@@ -7,8 +8,12 @@ import path from "path"
 import { Global } from "@opencode/util/global"
 import { Api } from "../api"
 
-export const NetworkHandler = HttpApiBuilder.group(Api, "server.network", (handlers) =>
-  handlers
+export const NetworkHandler = HttpApiBuilder.group(Api, "server.network", (handlers) => {
+  const saved = SubscriptionProxy.readState()
+  if (saved.mode === "subscription" || (saved.simpleProxy && saved.simpleProxy.startsWith("socks"))) {
+    void SubscriptionProxy.applyCurrentConfig().catch(() => undefined)
+  }
+  return handlers
     .handle(
       "network.egress",
       Effect.fn("server.network.egress")(function* () {
@@ -92,8 +97,111 @@ export const NetworkHandler = HttpApiBuilder.group(Api, "server.network", (handl
         }
         return { ok: true }
       }),
-    ),
-)
+    )
+    .handle(
+      "network.proxyState",
+      Effect.fn("server.network.proxyState")(function* () {
+        const current = SubscriptionProxy.getStatus()
+        if (current.mode === "subscription" && !current.kernelReady && current.subscriptions.length > 0) {
+          const applied = yield* Effect.tryPromise(() => SubscriptionProxy.applyCurrentConfig()).pipe(
+            Effect.orElseSucceed(() => current),
+          )
+          return toPublicStatus(applied)
+        }
+        return toPublicStatus(current)
+      }),
+    )
+    .handle(
+      "network.proxyMode",
+      Effect.fn("server.network.proxyMode")(function* (req) {
+        const status = yield* Effect.tryPromise({
+          try: () => SubscriptionProxy.updateMode(req.payload),
+          catch: (cause) =>
+            new InvalidRequestError({
+              message: cause instanceof Error ? cause.message : String(cause),
+            }),
+        })
+        return toPublicStatus(status)
+      }),
+    )
+    .handle(
+      "network.subscriptionsUpsert",
+      Effect.fn("server.network.subscriptionsUpsert")(function* (req) {
+        const status = yield* Effect.tryPromise({
+          try: () => SubscriptionProxy.upsertSubscription(req.payload),
+          catch: (cause) =>
+            new InvalidRequestError({
+              message: cause instanceof Error ? cause.message : String(cause),
+            }),
+        })
+        return toPublicStatus(status)
+      }),
+    )
+    .handle(
+      "network.subscriptionsDelete",
+      Effect.fn("server.network.subscriptionsDelete")(function* (req) {
+        const status = yield* Effect.tryPromise({
+          try: () => SubscriptionProxy.deleteSubscription(req.payload.id),
+          catch: (cause) =>
+            new InvalidRequestError({
+              message: cause instanceof Error ? cause.message : String(cause),
+            }),
+        })
+        return toPublicStatus(status)
+      }),
+    )
+    .handle(
+      "network.subscriptionsFetch",
+      Effect.fn("server.network.subscriptionsFetch")(function* (req) {
+        const status = yield* Effect.tryPromise({
+          try: () => SubscriptionProxy.fetchSubscription(req.payload.id),
+          catch: (cause) =>
+            new InvalidRequestError({
+              message: cause instanceof Error ? cause.message : String(cause),
+            }),
+        })
+        return toPublicStatus(status)
+      }),
+    )
+    .handle(
+      "network.subscriptionsTest",
+      Effect.fn("server.network.subscriptionsTest")(function* (req) {
+        const status = yield* Effect.tryPromise({
+          try: () => SubscriptionProxy.testSubscriptionDelays(req.payload.id),
+          catch: (cause) =>
+            new InvalidRequestError({
+              message: cause instanceof Error ? cause.message : String(cause),
+            }),
+        })
+        return toPublicStatus(status)
+      }),
+    )
+})
+
+function toPublicStatus(status: SubscriptionProxy.ProxyRuntimeStatus) {
+  return {
+    mode: status.mode,
+    simpleProxy: status.simpleProxy,
+    activeSubscriptionId: status.activeSubscriptionId,
+    activeNodeName: status.activeNodeName,
+    runningPort: status.runningPort,
+    controllerPort: status.controllerPort,
+    kernelReady: status.kernelReady,
+    subscriptions: status.subscriptions.map((sub) => ({
+      id: sub.id,
+      name: sub.name,
+      url: sub.url,
+      updatedAt: sub.updatedAt,
+      nodes: sub.nodes.map((node) => ({
+        name: node.name,
+        type: node.type,
+        server: node.server,
+        port: node.port,
+        delay: node.delay,
+      })),
+    })),
+  }
+}
 
 const EgressIp = Schema.Struct({
   data: Schema.Struct({

@@ -45,6 +45,50 @@ export const FingerprintRequest = Schema.Struct({
   fingerprint: Schema.NullOr(FingerprintData),
 })
 
+export const SubscriptionNodeSchema = Schema.Struct({
+  name: Schema.String,
+  type: Schema.String,
+  server: Schema.String,
+  port: Schema.Number,
+  delay: Schema.NullOr(Schema.Number),
+})
+
+export const SubscriptionSchema = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  url: Schema.String,
+  updatedAt: Schema.optional(Schema.String),
+  nodes: Schema.Array(SubscriptionNodeSchema),
+})
+
+export const ProxyRuntimeStatusSchema = Schema.Struct({
+  mode: Schema.Union([Schema.Literal("simple"), Schema.Literal("subscription")]),
+  simpleProxy: Schema.NullOr(Schema.String),
+  activeSubscriptionId: Schema.NullOr(Schema.String),
+  activeNodeName: Schema.NullOr(Schema.String),
+  runningPort: Schema.NullOr(Schema.Number),
+  controllerPort: Schema.NullOr(Schema.Number),
+  kernelReady: Schema.Boolean,
+  subscriptions: Schema.Array(SubscriptionSchema),
+})
+
+export const ProxyModePayload = Schema.Struct({
+  mode: Schema.Union([Schema.Literal("simple"), Schema.Literal("subscription")]),
+  simpleProxy: Schema.optional(Schema.NullOr(Schema.String)),
+  activeSubscriptionId: Schema.optional(Schema.NullOr(Schema.String)),
+  activeNodeName: Schema.optional(Schema.NullOr(Schema.String)),
+})
+
+export const UpsertSubscriptionPayload = Schema.Struct({
+  id: Schema.optional(Schema.String),
+  name: Schema.String,
+  url: Schema.String,
+})
+
+export const SubscriptionIdPayload = Schema.Struct({
+  id: Schema.String,
+})
+
 export const NetworkGroup = HttpApiGroup.make("server.network")
   .add(
     HttpApiEndpoint.get("network.egress", "/api/experimental/network/egress", {
@@ -84,6 +128,83 @@ export const NetworkGroup = HttpApiGroup.make("server.network")
         summary: "Update client fingerprint",
         description:
           "Experimental: Set or clear the client fingerprint that overrides default request headers. Pass null to restore original values.",
+      }),
+    ),
+  )
+  .add(
+    HttpApiEndpoint.get("network.proxyState", "/api/experimental/network/proxy-state", {
+      success: ProxyRuntimeStatusSchema,
+      error: [InvalidRequestError, ServiceUnavailableError],
+    }).annotateMerge(
+      OpenApi.annotations({
+        identifier: "experimental.network.proxyState",
+        summary: "Get proxy and subscription state",
+        description: "Experimental: may change without compatibility guarantees.",
+      }),
+    ),
+  )
+  .add(
+    HttpApiEndpoint.post("network.proxyMode", "/api/experimental/network/proxy-mode", {
+      payload: ProxyModePayload,
+      success: ProxyRuntimeStatusSchema,
+      error: [InvalidRequestError, ServiceUnavailableError],
+    }).annotateMerge(
+      OpenApi.annotations({
+        identifier: "experimental.network.proxyMode",
+        summary: "Update proxy mode and active node",
+        description: "Experimental: may change without compatibility guarantees.",
+      }),
+    ),
+  )
+  .add(
+    HttpApiEndpoint.post("network.subscriptionsUpsert", "/api/experimental/network/subscriptions/upsert", {
+      payload: UpsertSubscriptionPayload,
+      success: ProxyRuntimeStatusSchema,
+      error: [InvalidRequestError, ServiceUnavailableError],
+    }).annotateMerge(
+      OpenApi.annotations({
+        identifier: "experimental.network.subscriptionsUpsert",
+        summary: "Create or update a proxy subscription",
+        description: "Experimental: may change without compatibility guarantees.",
+      }),
+    ),
+  )
+  .add(
+    HttpApiEndpoint.post("network.subscriptionsDelete", "/api/experimental/network/subscriptions/delete", {
+      payload: SubscriptionIdPayload,
+      success: ProxyRuntimeStatusSchema,
+      error: [InvalidRequestError, ServiceUnavailableError],
+    }).annotateMerge(
+      OpenApi.annotations({
+        identifier: "experimental.network.subscriptionsDelete",
+        summary: "Delete a proxy subscription",
+        description: "Experimental: may change without compatibility guarantees.",
+      }),
+    ),
+  )
+  .add(
+    HttpApiEndpoint.post("network.subscriptionsFetch", "/api/experimental/network/subscriptions/fetch", {
+      payload: SubscriptionIdPayload,
+      success: ProxyRuntimeStatusSchema,
+      error: [InvalidRequestError, ServiceUnavailableError],
+    }).annotateMerge(
+      OpenApi.annotations({
+        identifier: "experimental.network.subscriptionsFetch",
+        summary: "Fetch and parse a proxy subscription",
+        description: "Experimental: may change without compatibility guarantees.",
+      }),
+    ),
+  )
+  .add(
+    HttpApiEndpoint.post("network.subscriptionsTest", "/api/experimental/network/subscriptions/test", {
+      payload: SubscriptionIdPayload,
+      success: ProxyRuntimeStatusSchema,
+      error: [InvalidRequestError, ServiceUnavailableError],
+    }).annotateMerge(
+      OpenApi.annotations({
+        identifier: "experimental.network.subscriptionsTest",
+        summary: "Test latency of all nodes in a subscription",
+        description: "Experimental: may change without compatibility guarantees.",
       }),
     ),
   )

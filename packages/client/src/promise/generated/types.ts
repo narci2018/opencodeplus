@@ -4855,6 +4855,127 @@ export type ExperimentalNetworkFingerprintInput = {
 
 export type ExperimentalNetworkFingerprintOutput = { ok: boolean }
 
+export type ExperimentalNetworkProxyStateOutput = {
+  mode: "simple" | "subscription"
+  simpleProxy: string | null
+  activeSubscriptionId: string | null
+  activeNodeName: string | null
+  runningPort: number | null
+  controllerPort: number | null
+  kernelReady: boolean
+  subscriptions: Array<{
+    id: string
+    name: string
+    url: string
+    updatedAt?: string | undefined
+    nodes: Array<{ name: string; type: string; server: string; port: number; delay: number | null }>
+  }>
+}
+
+export type ExperimentalNetworkProxyModeInput = {
+  readonly mode: "simple" | "subscription"
+  readonly simpleProxy?: string | null | undefined
+  readonly activeSubscriptionId?: string | null | undefined
+  readonly activeNodeName?: string | null | undefined
+}
+
+export type ExperimentalNetworkProxyModeOutput = {
+  mode: "simple" | "subscription"
+  simpleProxy: string | null
+  activeSubscriptionId: string | null
+  activeNodeName: string | null
+  runningPort: number | null
+  controllerPort: number | null
+  kernelReady: boolean
+  subscriptions: Array<{
+    id: string
+    name: string
+    url: string
+    updatedAt?: string | undefined
+    nodes: Array<{ name: string; type: string; server: string; port: number; delay: number | null }>
+  }>
+}
+
+export type ExperimentalNetworkSubscriptionsUpsertInput = {
+  readonly id?: string | undefined
+  readonly name: string
+  readonly url: string
+}
+
+export type ExperimentalNetworkSubscriptionsUpsertOutput = {
+  mode: "simple" | "subscription"
+  simpleProxy: string | null
+  activeSubscriptionId: string | null
+  activeNodeName: string | null
+  runningPort: number | null
+  controllerPort: number | null
+  kernelReady: boolean
+  subscriptions: Array<{
+    id: string
+    name: string
+    url: string
+    updatedAt?: string | undefined
+    nodes: Array<{ name: string; type: string; server: string; port: number; delay: number | null }>
+  }>
+}
+
+export type ExperimentalNetworkSubscriptionsDeleteInput = { readonly id: string }
+
+export type ExperimentalNetworkSubscriptionsDeleteOutput = {
+  mode: "simple" | "subscription"
+  simpleProxy: string | null
+  activeSubscriptionId: string | null
+  activeNodeName: string | null
+  runningPort: number | null
+  controllerPort: number | null
+  kernelReady: boolean
+  subscriptions: Array<{
+    id: string
+    name: string
+    url: string
+    updatedAt?: string | undefined
+    nodes: Array<{ name: string; type: string; server: string; port: number; delay: number | null }>
+  }>
+}
+
+export type ExperimentalNetworkSubscriptionsFetchInput = { readonly id: string }
+
+export type ExperimentalNetworkSubscriptionsFetchOutput = {
+  mode: "simple" | "subscription"
+  simpleProxy: string | null
+  activeSubscriptionId: string | null
+  activeNodeName: string | null
+  runningPort: number | null
+  controllerPort: number | null
+  kernelReady: boolean
+  subscriptions: Array<{
+    id: string
+    name: string
+    url: string
+    updatedAt?: string | undefined
+    nodes: Array<{ name: string; type: string; server: string; port: number; delay: number | null }>
+  }>
+}
+
+export type ExperimentalNetworkSubscriptionsTestInput = { readonly id: string }
+
+export type ExperimentalNetworkSubscriptionsTestOutput = {
+  mode: "simple" | "subscription"
+  simpleProxy: string | null
+  activeSubscriptionId: string | null
+  activeNodeName: string | null
+  runningPort: number | null
+  controllerPort: number | null
+  kernelReady: boolean
+  subscriptions: Array<{
+    id: string
+    name: string
+    url: string
+    updatedAt?: string | undefined
+    nodes: Array<{ name: string; type: string; server: string; port: number; delay: number | null }>
+  }>
+}
+
 export type ExperimentalRulesFilesInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined
 }
@@ -5120,6 +5241,39 @@ export type NetworkFingerprintInput = ExperimentalNetworkFingerprintInput
 
 /** @deprecated Use `ExperimentalNetworkFingerprintOutput`. Removed in the next minor. */
 export type NetworkFingerprintOutput = ExperimentalNetworkFingerprintOutput
+
+/** @deprecated Use `ExperimentalNetworkProxyStateOutput`. Removed in the next minor. */
+export type NetworkProxyStateOutput = ExperimentalNetworkProxyStateOutput
+
+/** @deprecated Use `ExperimentalNetworkProxyModeInput`. Removed in the next minor. */
+export type NetworkProxyModeInput = ExperimentalNetworkProxyModeInput
+
+/** @deprecated Use `ExperimentalNetworkProxyModeOutput`. Removed in the next minor. */
+export type NetworkProxyModeOutput = ExperimentalNetworkProxyModeOutput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsUpsertInput`. Removed in the next minor. */
+export type NetworkSubscriptionsUpsertInput = ExperimentalNetworkSubscriptionsUpsertInput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsUpsertOutput`. Removed in the next minor. */
+export type NetworkSubscriptionsUpsertOutput = ExperimentalNetworkSubscriptionsUpsertOutput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsDeleteInput`. Removed in the next minor. */
+export type NetworkSubscriptionsDeleteInput = ExperimentalNetworkSubscriptionsDeleteInput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsDeleteOutput`. Removed in the next minor. */
+export type NetworkSubscriptionsDeleteOutput = ExperimentalNetworkSubscriptionsDeleteOutput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsFetchInput`. Removed in the next minor. */
+export type NetworkSubscriptionsFetchInput = ExperimentalNetworkSubscriptionsFetchInput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsFetchOutput`. Removed in the next minor. */
+export type NetworkSubscriptionsFetchOutput = ExperimentalNetworkSubscriptionsFetchOutput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsTestInput`. Removed in the next minor. */
+export type NetworkSubscriptionsTestInput = ExperimentalNetworkSubscriptionsTestInput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsTestOutput`. Removed in the next minor. */
+export type NetworkSubscriptionsTestOutput = ExperimentalNetworkSubscriptionsTestOutput
 
 /** @deprecated Use `ExperimentalRulesFilesInput`. Removed in the next minor. */
 export type RulesFilesInput = ExperimentalRulesFilesInput

@@ -34,6 +34,7 @@ import { Plugin } from "../../plugin.js"
 import { PluginHooks } from "../../plugin/hooks.js"
 import { MAX_STEPS_PROMPT } from "./max-steps.js"
 import { Config } from "../../config.js"
+import { SubscriptionProxy } from "../../network/subscription-proxy.js"
 import { ToolConcurrency } from "./tool-concurrency.js"
 
 const CONTINUE_AFTER_INCOMPLETE_STREAM =
@@ -330,12 +331,26 @@ const layer = Layer.effect(
               )
             return outcome.needsContinuation
           }),
-          Retry: (outcome) =>
-            retry.wait({
-              decision: outcome.decision,
+          Retry: Effect.fnUntraced(function* (outcome) {
+            const err = outcome.error
+            const isRateLimit =
+              err.type === "provider.rate-limit" ||
+              err.type === "provider.free-limit" ||
+              ("status" in err && err.status === 429)
+            const rotated = isRateLimit
+              ? yield* Effect.tryPromise(() => SubscriptionProxy.rotateOnRateLimit()).pipe(
+                  Effect.orElseSucceed(() => ({ switched: false as const })),
+                )
+              : { switched: false as const }
+            const decision = rotated.switched
+              ? { ...outcome.decision, delay: Math.min(outcome.decision.delay, 500) }
+              : outcome.decision
+            yield* retry.wait({
+              decision,
               error: outcome.error,
               assistantMessageID,
-            }),
+            })
+          }),
           Continue: Effect.fnUntraced(function* (outcome) {
             yield* retry.wait({
               decision: outcome.decision,

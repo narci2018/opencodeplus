@@ -2797,10 +2797,187 @@ export type ExperimentalNetworkFingerprintOperation<E = never> = (
   input: ExperimentalNetworkFingerprintInput,
 ) => Effect.Effect<ExperimentalNetworkFingerprintOutput, E>
 
+export type ExperimentalNetworkProxyStateOutput = {
+  readonly mode: "simple" | "subscription"
+  readonly simpleProxy: string | null
+  readonly activeSubscriptionId: string | null
+  readonly activeNodeName: string | null
+  readonly runningPort: number | null
+  readonly controllerPort: number | null
+  readonly kernelReady: boolean
+  readonly subscriptions: ReadonlyArray<{
+    readonly id: string
+    readonly name: string
+    readonly url: string
+    readonly updatedAt?: string | undefined
+    readonly nodes: ReadonlyArray<{
+      readonly name: string
+      readonly type: string
+      readonly server: string
+      readonly port: number
+      readonly delay: number | null
+    }>
+  }>
+}
+export type ExperimentalNetworkProxyStateOperation<E = never> = () => Effect.Effect<
+  ExperimentalNetworkProxyStateOutput,
+  E
+>
+
+export type ExperimentalNetworkProxyModeInput = {
+  readonly mode: "simple" | "subscription"
+  readonly simpleProxy?: string | null | undefined
+  readonly activeSubscriptionId?: string | null | undefined
+  readonly activeNodeName?: string | null | undefined
+}
+export type ExperimentalNetworkProxyModeOutput = {
+  readonly mode: "simple" | "subscription"
+  readonly simpleProxy: string | null
+  readonly activeSubscriptionId: string | null
+  readonly activeNodeName: string | null
+  readonly runningPort: number | null
+  readonly controllerPort: number | null
+  readonly kernelReady: boolean
+  readonly subscriptions: ReadonlyArray<{
+    readonly id: string
+    readonly name: string
+    readonly url: string
+    readonly updatedAt?: string | undefined
+    readonly nodes: ReadonlyArray<{
+      readonly name: string
+      readonly type: string
+      readonly server: string
+      readonly port: number
+      readonly delay: number | null
+    }>
+  }>
+}
+export type ExperimentalNetworkProxyModeOperation<E = never> = (
+  input: ExperimentalNetworkProxyModeInput,
+) => Effect.Effect<ExperimentalNetworkProxyModeOutput, E>
+
+export type ExperimentalNetworkSubscriptionsUpsertInput = {
+  readonly id?: string | undefined
+  readonly name: string
+  readonly url: string
+}
+export type ExperimentalNetworkSubscriptionsUpsertOutput = {
+  readonly mode: "simple" | "subscription"
+  readonly simpleProxy: string | null
+  readonly activeSubscriptionId: string | null
+  readonly activeNodeName: string | null
+  readonly runningPort: number | null
+  readonly controllerPort: number | null
+  readonly kernelReady: boolean
+  readonly subscriptions: ReadonlyArray<{
+    readonly id: string
+    readonly name: string
+    readonly url: string
+    readonly updatedAt?: string | undefined
+    readonly nodes: ReadonlyArray<{
+      readonly name: string
+      readonly type: string
+      readonly server: string
+      readonly port: number
+      readonly delay: number | null
+    }>
+  }>
+}
+export type ExperimentalNetworkSubscriptionsUpsertOperation<E = never> = (
+  input: ExperimentalNetworkSubscriptionsUpsertInput,
+) => Effect.Effect<ExperimentalNetworkSubscriptionsUpsertOutput, E>
+
+export type ExperimentalNetworkSubscriptionsDeleteInput = { readonly id: string }
+export type ExperimentalNetworkSubscriptionsDeleteOutput = {
+  readonly mode: "simple" | "subscription"
+  readonly simpleProxy: string | null
+  readonly activeSubscriptionId: string | null
+  readonly activeNodeName: string | null
+  readonly runningPort: number | null
+  readonly controllerPort: number | null
+  readonly kernelReady: boolean
+  readonly subscriptions: ReadonlyArray<{
+    readonly id: string
+    readonly name: string
+    readonly url: string
+    readonly updatedAt?: string | undefined
+    readonly nodes: ReadonlyArray<{
+      readonly name: string
+      readonly type: string
+      readonly server: string
+      readonly port: number
+      readonly delay: number | null
+    }>
+  }>
+}
+export type ExperimentalNetworkSubscriptionsDeleteOperation<E = never> = (
+  input: ExperimentalNetworkSubscriptionsDeleteInput,
+) => Effect.Effect<ExperimentalNetworkSubscriptionsDeleteOutput, E>
+
+export type ExperimentalNetworkSubscriptionsFetchInput = { readonly id: string }
+export type ExperimentalNetworkSubscriptionsFetchOutput = {
+  readonly mode: "simple" | "subscription"
+  readonly simpleProxy: string | null
+  readonly activeSubscriptionId: string | null
+  readonly activeNodeName: string | null
+  readonly runningPort: number | null
+  readonly controllerPort: number | null
+  readonly kernelReady: boolean
+  readonly subscriptions: ReadonlyArray<{
+    readonly id: string
+    readonly name: string
+    readonly url: string
+    readonly updatedAt?: string | undefined
+    readonly nodes: ReadonlyArray<{
+      readonly name: string
+      readonly type: string
+      readonly server: string
+      readonly port: number
+      readonly delay: number | null
+    }>
+  }>
+}
+export type ExperimentalNetworkSubscriptionsFetchOperation<E = never> = (
+  input: ExperimentalNetworkSubscriptionsFetchInput,
+) => Effect.Effect<ExperimentalNetworkSubscriptionsFetchOutput, E>
+
+export type ExperimentalNetworkSubscriptionsTestInput = { readonly id: string }
+export type ExperimentalNetworkSubscriptionsTestOutput = {
+  readonly mode: "simple" | "subscription"
+  readonly simpleProxy: string | null
+  readonly activeSubscriptionId: string | null
+  readonly activeNodeName: string | null
+  readonly runningPort: number | null
+  readonly controllerPort: number | null
+  readonly kernelReady: boolean
+  readonly subscriptions: ReadonlyArray<{
+    readonly id: string
+    readonly name: string
+    readonly url: string
+    readonly updatedAt?: string | undefined
+    readonly nodes: ReadonlyArray<{
+      readonly name: string
+      readonly type: string
+      readonly server: string
+      readonly port: number
+      readonly delay: number | null
+    }>
+  }>
+}
+export type ExperimentalNetworkSubscriptionsTestOperation<E = never> = (
+  input: ExperimentalNetworkSubscriptionsTestInput,
+) => Effect.Effect<ExperimentalNetworkSubscriptionsTestOutput, E>
+
 export interface ExperimentalNetworkApi<E = never> {
   readonly egress: ExperimentalNetworkEgressOperation<E>
   readonly proxy: ExperimentalNetworkProxyOperation<E>
   readonly fingerprint: ExperimentalNetworkFingerprintOperation<E>
+  readonly proxyState: ExperimentalNetworkProxyStateOperation<E>
+  readonly proxyMode: ExperimentalNetworkProxyModeOperation<E>
+  readonly subscriptionsUpsert: ExperimentalNetworkSubscriptionsUpsertOperation<E>
+  readonly subscriptionsDelete: ExperimentalNetworkSubscriptionsDeleteOperation<E>
+  readonly subscriptionsFetch: ExperimentalNetworkSubscriptionsFetchOperation<E>
+  readonly subscriptionsTest: ExperimentalNetworkSubscriptionsTestOperation<E>
 }
 
 export type ExperimentalRulesFilesInput = {
@@ -3127,6 +3304,57 @@ export type NetworkFingerprintOutput = ExperimentalNetworkFingerprintOutput
 /** @deprecated Use `ExperimentalNetworkFingerprintOperation`. Removed in the next minor. */
 export type NetworkFingerprintOperation<E = never> = ExperimentalNetworkFingerprintOperation<E>
 
+/** @deprecated Use `ExperimentalNetworkProxyStateOutput`. Removed in the next minor. */
+export type NetworkProxyStateOutput = ExperimentalNetworkProxyStateOutput
+
+/** @deprecated Use `ExperimentalNetworkProxyStateOperation`. Removed in the next minor. */
+export type NetworkProxyStateOperation<E = never> = ExperimentalNetworkProxyStateOperation<E>
+
+/** @deprecated Use `ExperimentalNetworkProxyModeInput`. Removed in the next minor. */
+export type NetworkProxyModeInput = ExperimentalNetworkProxyModeInput
+
+/** @deprecated Use `ExperimentalNetworkProxyModeOutput`. Removed in the next minor. */
+export type NetworkProxyModeOutput = ExperimentalNetworkProxyModeOutput
+
+/** @deprecated Use `ExperimentalNetworkProxyModeOperation`. Removed in the next minor. */
+export type NetworkProxyModeOperation<E = never> = ExperimentalNetworkProxyModeOperation<E>
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsUpsertInput`. Removed in the next minor. */
+export type NetworkSubscriptionsUpsertInput = ExperimentalNetworkSubscriptionsUpsertInput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsUpsertOutput`. Removed in the next minor. */
+export type NetworkSubscriptionsUpsertOutput = ExperimentalNetworkSubscriptionsUpsertOutput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsUpsertOperation`. Removed in the next minor. */
+export type NetworkSubscriptionsUpsertOperation<E = never> = ExperimentalNetworkSubscriptionsUpsertOperation<E>
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsDeleteInput`. Removed in the next minor. */
+export type NetworkSubscriptionsDeleteInput = ExperimentalNetworkSubscriptionsDeleteInput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsDeleteOutput`. Removed in the next minor. */
+export type NetworkSubscriptionsDeleteOutput = ExperimentalNetworkSubscriptionsDeleteOutput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsDeleteOperation`. Removed in the next minor. */
+export type NetworkSubscriptionsDeleteOperation<E = never> = ExperimentalNetworkSubscriptionsDeleteOperation<E>
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsFetchInput`. Removed in the next minor. */
+export type NetworkSubscriptionsFetchInput = ExperimentalNetworkSubscriptionsFetchInput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsFetchOutput`. Removed in the next minor. */
+export type NetworkSubscriptionsFetchOutput = ExperimentalNetworkSubscriptionsFetchOutput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsFetchOperation`. Removed in the next minor. */
+export type NetworkSubscriptionsFetchOperation<E = never> = ExperimentalNetworkSubscriptionsFetchOperation<E>
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsTestInput`. Removed in the next minor. */
+export type NetworkSubscriptionsTestInput = ExperimentalNetworkSubscriptionsTestInput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsTestOutput`. Removed in the next minor. */
+export type NetworkSubscriptionsTestOutput = ExperimentalNetworkSubscriptionsTestOutput
+
+/** @deprecated Use `ExperimentalNetworkSubscriptionsTestOperation`. Removed in the next minor. */
+export type NetworkSubscriptionsTestOperation<E = never> = ExperimentalNetworkSubscriptionsTestOperation<E>
+
 /** @deprecated Use `ExperimentalRulesFilesInput`. Removed in the next minor. */
 export type RulesFilesInput = ExperimentalRulesFilesInput
 
@@ -3264,6 +3492,24 @@ export interface AppApi<E = never> {
 
     /** @deprecated Use `client.experimental.network.fingerprint`. Removed in the next minor. */
     readonly fingerprint: ExperimentalNetworkFingerprintOperation<E>
+
+    /** @deprecated Use `client.experimental.network.proxyState`. Removed in the next minor. */
+    readonly proxyState: ExperimentalNetworkProxyStateOperation<E>
+
+    /** @deprecated Use `client.experimental.network.proxyMode`. Removed in the next minor. */
+    readonly proxyMode: ExperimentalNetworkProxyModeOperation<E>
+
+    /** @deprecated Use `client.experimental.network.subscriptionsUpsert`. Removed in the next minor. */
+    readonly subscriptionsUpsert: ExperimentalNetworkSubscriptionsUpsertOperation<E>
+
+    /** @deprecated Use `client.experimental.network.subscriptionsDelete`. Removed in the next minor. */
+    readonly subscriptionsDelete: ExperimentalNetworkSubscriptionsDeleteOperation<E>
+
+    /** @deprecated Use `client.experimental.network.subscriptionsFetch`. Removed in the next minor. */
+    readonly subscriptionsFetch: ExperimentalNetworkSubscriptionsFetchOperation<E>
+
+    /** @deprecated Use `client.experimental.network.subscriptionsTest`. Removed in the next minor. */
+    readonly subscriptionsTest: ExperimentalNetworkSubscriptionsTestOperation<E>
   }
 
   /** @deprecated Use `client.experimental.rules`. Removed in the next minor. */

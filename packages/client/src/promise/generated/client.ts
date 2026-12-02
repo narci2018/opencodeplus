@@ -318,6 +318,17 @@ import type {
   ExperimentalNetworkProxyOutput,
   ExperimentalNetworkFingerprintInput,
   ExperimentalNetworkFingerprintOutput,
+  ExperimentalNetworkProxyStateOutput,
+  ExperimentalNetworkProxyModeInput,
+  ExperimentalNetworkProxyModeOutput,
+  ExperimentalNetworkSubscriptionsUpsertInput,
+  ExperimentalNetworkSubscriptionsUpsertOutput,
+  ExperimentalNetworkSubscriptionsDeleteInput,
+  ExperimentalNetworkSubscriptionsDeleteOutput,
+  ExperimentalNetworkSubscriptionsFetchInput,
+  ExperimentalNetworkSubscriptionsFetchOutput,
+  ExperimentalNetworkSubscriptionsTestInput,
+  ExperimentalNetworkSubscriptionsTestOutput,
   ExperimentalRulesFilesInput,
   ExperimentalRulesFilesOutput,
   ExperimentalPortsStatusInput,
@@ -1760,6 +1771,82 @@ export function make(options: ClientOptions) {
             },
             requestOptions,
           ),
+        proxyState: (requestOptions?: RequestOptions) =>
+          request<ExperimentalNetworkProxyStateOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/network/proxy-state`,
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        proxyMode: (input: ExperimentalNetworkProxyModeInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalNetworkProxyModeOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/network/proxy-mode`,
+              body: {
+                mode: input["mode"],
+                simpleProxy: input["simpleProxy"],
+                activeSubscriptionId: input["activeSubscriptionId"],
+                activeNodeName: input["activeNodeName"],
+              },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        subscriptionsUpsert: (input: ExperimentalNetworkSubscriptionsUpsertInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalNetworkSubscriptionsUpsertOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/network/subscriptions/upsert`,
+              body: { id: input["id"], name: input["name"], url: input["url"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        subscriptionsDelete: (input: ExperimentalNetworkSubscriptionsDeleteInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalNetworkSubscriptionsDeleteOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/network/subscriptions/delete`,
+              body: { id: input["id"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        subscriptionsFetch: (input: ExperimentalNetworkSubscriptionsFetchInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalNetworkSubscriptionsFetchOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/network/subscriptions/fetch`,
+              body: { id: input["id"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        subscriptionsTest: (input: ExperimentalNetworkSubscriptionsTestInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalNetworkSubscriptionsTestOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/network/subscriptions/test`,
+              body: { id: input["id"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
       },
       rules: {
         files: (input?: ExperimentalRulesFilesInput, requestOptions?: RequestOptions) =>
@@ -2858,6 +2945,18 @@ export function make(options: ClientOptions) {
       proxy: client.experimental.network.proxy,
       /** @deprecated Use `client.experimental.network.fingerprint`. Removed in the next minor. */
       fingerprint: client.experimental.network.fingerprint,
+      /** @deprecated Use `client.experimental.network.proxyState`. Removed in the next minor. */
+      proxyState: client.experimental.network.proxyState,
+      /** @deprecated Use `client.experimental.network.proxyMode`. Removed in the next minor. */
+      proxyMode: client.experimental.network.proxyMode,
+      /** @deprecated Use `client.experimental.network.subscriptionsUpsert`. Removed in the next minor. */
+      subscriptionsUpsert: client.experimental.network.subscriptionsUpsert,
+      /** @deprecated Use `client.experimental.network.subscriptionsDelete`. Removed in the next minor. */
+      subscriptionsDelete: client.experimental.network.subscriptionsDelete,
+      /** @deprecated Use `client.experimental.network.subscriptionsFetch`. Removed in the next minor. */
+      subscriptionsFetch: client.experimental.network.subscriptionsFetch,
+      /** @deprecated Use `client.experimental.network.subscriptionsTest`. Removed in the next minor. */
+      subscriptionsTest: client.experimental.network.subscriptionsTest,
     },
     /** @deprecated Use `client.experimental.rules`. Removed in the next minor. */
     rules: {

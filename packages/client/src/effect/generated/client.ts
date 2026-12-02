@@ -316,6 +316,17 @@ import type {
   ExperimentalNetworkProxyOutput,
   ExperimentalNetworkFingerprintInput,
   ExperimentalNetworkFingerprintOutput,
+  ExperimentalNetworkProxyStateOutput,
+  ExperimentalNetworkProxyModeInput,
+  ExperimentalNetworkProxyModeOutput,
+  ExperimentalNetworkSubscriptionsUpsertInput,
+  ExperimentalNetworkSubscriptionsUpsertOutput,
+  ExperimentalNetworkSubscriptionsDeleteInput,
+  ExperimentalNetworkSubscriptionsDeleteOutput,
+  ExperimentalNetworkSubscriptionsFetchInput,
+  ExperimentalNetworkSubscriptionsFetchOutput,
+  ExperimentalNetworkSubscriptionsTestInput,
+  ExperimentalNetworkSubscriptionsTestOutput,
   ExperimentalRulesFilesInput,
   ExperimentalRulesFilesOutput,
   ExperimentalPortsStatusInput,
@@ -1948,10 +1959,60 @@ const EndpointExperimentalNetworkFingerprint =
       ),
     )
 
+const EndpointExperimentalNetworkProxyState = (raw: RawClient["server.network"]) => () =>
+  preserveEffect<ExperimentalNetworkProxyStateOutput>()(
+    raw["network.proxyState"]({}).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointExperimentalNetworkProxyMode =
+  (raw: RawClient["server.network"]) => (input: ExperimentalNetworkProxyModeInput) =>
+    preserveEffect<ExperimentalNetworkProxyModeOutput>()(
+      raw["network.proxyMode"]({
+        payload: {
+          mode: input["mode"],
+          simpleProxy: input["simpleProxy"],
+          activeSubscriptionId: input["activeSubscriptionId"],
+          activeNodeName: input["activeNodeName"],
+        },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalNetworkSubscriptionsUpsert =
+  (raw: RawClient["server.network"]) => (input: ExperimentalNetworkSubscriptionsUpsertInput) =>
+    preserveEffect<ExperimentalNetworkSubscriptionsUpsertOutput>()(
+      raw["network.subscriptionsUpsert"]({ payload: { id: input["id"], name: input["name"], url: input["url"] } }).pipe(
+        Effect.mapError(mapClientError),
+      ),
+    )
+
+const EndpointExperimentalNetworkSubscriptionsDelete =
+  (raw: RawClient["server.network"]) => (input: ExperimentalNetworkSubscriptionsDeleteInput) =>
+    preserveEffect<ExperimentalNetworkSubscriptionsDeleteOutput>()(
+      raw["network.subscriptionsDelete"]({ payload: { id: input["id"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalNetworkSubscriptionsFetch =
+  (raw: RawClient["server.network"]) => (input: ExperimentalNetworkSubscriptionsFetchInput) =>
+    preserveEffect<ExperimentalNetworkSubscriptionsFetchOutput>()(
+      raw["network.subscriptionsFetch"]({ payload: { id: input["id"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalNetworkSubscriptionsTest =
+  (raw: RawClient["server.network"]) => (input: ExperimentalNetworkSubscriptionsTestInput) =>
+    preserveEffect<ExperimentalNetworkSubscriptionsTestOutput>()(
+      raw["network.subscriptionsTest"]({ payload: { id: input["id"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
 const adaptGroupExperimentalNetwork = (raw: RawClient["server.network"]) => ({
   egress: EndpointExperimentalNetworkEgress(raw),
   proxy: EndpointExperimentalNetworkProxy(raw),
   fingerprint: EndpointExperimentalNetworkFingerprint(raw),
+  proxyState: EndpointExperimentalNetworkProxyState(raw),
+  proxyMode: EndpointExperimentalNetworkProxyMode(raw),
+  subscriptionsUpsert: EndpointExperimentalNetworkSubscriptionsUpsert(raw),
+  subscriptionsDelete: EndpointExperimentalNetworkSubscriptionsDelete(raw),
+  subscriptionsFetch: EndpointExperimentalNetworkSubscriptionsFetch(raw),
+  subscriptionsTest: EndpointExperimentalNetworkSubscriptionsTest(raw),
 })
 
 const EndpointExperimentalRulesFiles = (raw: RawClient["server.rules"]) => (input?: ExperimentalRulesFilesInput) =>
@@ -2148,6 +2209,18 @@ const adaptClient = (raw: RawClient) => {
       proxy: client.experimental.network.proxy,
       /** @deprecated Use `client.experimental.network.fingerprint`. Removed in the next minor. */
       fingerprint: client.experimental.network.fingerprint,
+      /** @deprecated Use `client.experimental.network.proxyState`. Removed in the next minor. */
+      proxyState: client.experimental.network.proxyState,
+      /** @deprecated Use `client.experimental.network.proxyMode`. Removed in the next minor. */
+      proxyMode: client.experimental.network.proxyMode,
+      /** @deprecated Use `client.experimental.network.subscriptionsUpsert`. Removed in the next minor. */
+      subscriptionsUpsert: client.experimental.network.subscriptionsUpsert,
+      /** @deprecated Use `client.experimental.network.subscriptionsDelete`. Removed in the next minor. */
+      subscriptionsDelete: client.experimental.network.subscriptionsDelete,
+      /** @deprecated Use `client.experimental.network.subscriptionsFetch`. Removed in the next minor. */
+      subscriptionsFetch: client.experimental.network.subscriptionsFetch,
+      /** @deprecated Use `client.experimental.network.subscriptionsTest`. Removed in the next minor. */
+      subscriptionsTest: client.experimental.network.subscriptionsTest,
     },
     /** @deprecated Use `client.experimental.rules`. Removed in the next minor. */
     rules: {
