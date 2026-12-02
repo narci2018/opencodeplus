@@ -341,7 +341,30 @@ function RootSettings() {
         <SettingsGeneral />
       </Tabs.Content>
       <Tabs.Content value="network" class="settings-panel">
-        <SettingsNetwork />
+        <Show
+          when={reachable()}
+          keyed
+          fallback={
+            <Show when={surface.server()}>
+              {(entry) => (
+                <SettingsServerUnavailable
+                  entry={entry()}
+                  title={language.t("settings.network.title")}
+                  description={language.t("settings.network.description")}
+                  headerAction={<SettingsServerSwitcher />}
+                  onManage={() => surface.openServers(entry().key)}
+                  onServerChange={selectServer}
+                />
+              )}
+            </Show>
+          }
+        >
+          {(server) => (
+            <ServerProvider conn={server}>
+              <SettingsNetwork />
+            </ServerProvider>
+          )}
+        </Show>
       </Tabs.Content>
       <Tabs.Content value="appearance" class="settings-panel">
         <SettingsAppearance />
