@@ -6,6 +6,7 @@ import { NetworkProxySetting } from "../general/network-proxy"
 import { NetworkSubscriptions } from "./subscriptions"
 import type { ProxyRuntimeStatus } from "./shared"
 import "@/settings/settings.css"
+import "./network.css"
 
 export const SettingsNetwork: Component = () => {
   const language = useLanguage()

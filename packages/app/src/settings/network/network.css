@@ -1,0 +1,30 @@
+.network-node-select[data-component="select-v2"] {
+  width: 100%;
+  min-width: 320px;
+  max-width: 720px;
+  min-height: 32px;
+  height: auto;
+}
+
+.network-node-select[data-component="select-v2"] [data-slot="select-v2-value-text"] {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.4;
+  padding-block: 6px;
+}
+
+.network-node-select-content[data-component="menu-v2-content"][data-slot="select-v2-content"] {
+  min-width: 480px;
+  max-width: min(780px, 88vw);
+}
+
+.network-node-select-content [role="listbox"] {
+  max-height: 420px;
+}
+
+.network-node-select-content [data-slot="menu-v2-item-label"],
+.network-node-select-content [data-slot="select-v2-item-label"] {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.4;
+}

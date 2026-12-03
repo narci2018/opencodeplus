@@ -24,7 +24,7 @@ export interface Subscription {
   readonly nodes: readonly ProxyNode[]
 }
 
-export type ProxyMode = "simple" | "subscription"
+export type ProxyMode = "direct" | "simple" | "subscription"
 
 export interface ProxyConfigState {
   readonly mode: ProxyMode
@@ -66,7 +66,7 @@ function withLock<T>(fn: () => Promise<T>): Promise<T> {
 function defaultState(): ProxyConfigState {
   const envProxy = process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy
   return {
-    mode: "simple",
+    mode: envProxy?.trim() ? "simple" : "direct",
     simpleProxy: envProxy?.trim() || null,
     activeSubscriptionId: null,
     activeNodeName: null,
@@ -78,8 +78,10 @@ export function readState(): ProxyConfigState {
   try {
     const raw = fs.readFileSync(CONFIG_FILE(), "utf8")
     const parsed = JSON.parse(raw) as Partial<ProxyConfigState>
+    const mode: ProxyMode =
+      parsed.mode === "subscription" ? "subscription" : parsed.mode === "simple" ? "simple" : "direct"
     return {
-      mode: parsed.mode === "subscription" ? "subscription" : "simple",
+      mode,
       simpleProxy: typeof parsed.simpleProxy === "string" && parsed.simpleProxy.trim() ? parsed.simpleProxy.trim() : null,
       activeSubscriptionId: typeof parsed.activeSubscriptionId === "string" ? parsed.activeSubscriptionId : null,
       activeNodeName: typeof parsed.activeNodeName === "string" ? parsed.activeNodeName : null,
@@ -303,15 +305,32 @@ async function ensureMihomoBinary(): Promise<string> {
 }
 
 function stopMihomo(): void {
-  if (child) {
-    try {
-      child.kill("SIGTERM")
-    } catch {}
-    child = null
-  }
+  const proc = child
+  child = null
   activeMixedPort = null
   activeControllerPort = null
   activeSignature = null
+  if (!proc) return
+
+  proc.stdout?.removeAllListeners()
+  proc.stderr?.removeAllListeners()
+  proc.removeAllListeners()
+  try {
+    proc.kill("SIGTERM")
+  } catch {}
+  const timer = setTimeout(() => {
+    try {
+      if (proc.exitCode === null) proc.kill("SIGKILL")
+    } catch {}
+  }, 500)
+  timer.unref()
+}
+
+let exitHookRegistered = false
+function registerExitHook(): void {
+  if (exitHookRegistered) return
+  exitHookRegistered = true
+  process.once("exit", stopMihomo)
 }
 
 function buildMihomoConfigYaml(mixedPort: number, controllerPort: number, proxies: readonly ProxyNode[]): string {
@@ -361,6 +380,7 @@ async function startMihomo(proxies: readonly ProxyNode[], signature: string): Pr
   }
 
   stopMihomo()
+  registerExitHook()
   const bin = await ensureMihomoBinary()
   fs.mkdirSync(RUNTIME_DIR(), { recursive: true })
 
@@ -382,15 +402,19 @@ async function startMihomo(proxies: readonly ProxyNode[], signature: string): Pr
       windowsHide: true,
     })
 
-    proc.stdout?.on("data", (chunk: Buffer) => {
+    const appendOutput = (chunk: Buffer) => {
       output += chunk.toString()
-    })
-    proc.stderr?.on("data", (chunk: Buffer) => {
-      output += chunk.toString()
-    })
+      if (output.length > 8192) output = output.slice(-4096)
+    }
+    proc.stdout?.on("data", appendOutput)
+    proc.stderr?.on("data", appendOutput)
 
     try {
       await waitForController(controllerPort, proc, () => output.slice(-500))
+      proc.stdout?.removeAllListeners("data")
+      proc.stderr?.removeAllListeners("data")
+      proc.stdout?.resume()
+      proc.stderr?.resume()
       child = proc
       activeMixedPort = mixedPort
       activeControllerPort = controllerPort
@@ -406,6 +430,9 @@ async function startMihomo(proxies: readonly ProxyNode[], signature: string): Pr
       return
     } catch (error) {
       lastError = error
+      proc.stdout?.removeAllListeners()
+      proc.stderr?.removeAllListeners()
+      proc.removeAllListeners()
       try {
         proc.kill("SIGTERM")
       } catch {}
@@ -433,6 +460,12 @@ async function selectMihomoNode(nodeName: string): Promise<void> {
 export async function applyCurrentConfig(): Promise<ProxyRuntimeStatus> {
   return withLock(async () => {
     const state = readState()
+
+    if (state.mode === "direct") {
+      stopMihomo()
+      setProcessProxy(null)
+      return getStatus()
+    }
 
     if (state.mode === "simple") {
       if (!state.simpleProxy) {
@@ -646,18 +679,46 @@ export async function testSubscriptionDelays(id: string): Promise<ProxyRuntimeSt
       subscriptions: latest.subscriptions.map((s) => (s.id === id ? updatedSub : s)),
     })
 
-    // Restore active subscription kernel if needed
-    if (latest.mode === "subscription" && latest.activeSubscriptionId && latest.activeSubscriptionId !== id) {
+    // Restore active subscription kernel or clean up temporary test kernel so nothing leaks
+    if (latest.mode === "subscription" && latest.activeSubscriptionId) {
       const activeSub = latest.subscriptions.find((s) => s.id === latest.activeSubscriptionId)
       if (activeSub && activeSub.nodes.length > 0) {
-        await startMihomo(activeSub.nodes, `sub:${activeSub.id}:${activeSub.updatedAt ?? ""}:${activeSub.nodes.length}`)
-        if (latest.activeNodeName) await selectMihomoNode(latest.activeNodeName).catch(() => undefined)
+        if (latest.activeSubscriptionId !== id) {
+          await startMihomo(activeSub.nodes, `sub:${activeSub.id}:${activeSub.updatedAt ?? ""}:${activeSub.nodes.length}`)
+        }
+        const targetNode =
+          activeSub.nodes.find((n) => n.name === latest.activeNodeName) ??
+          activeSub.nodes.find((n) => n.delay !== null && n.delay > 0) ??
+          activeSub.nodes.find((n) => n.delay !== -1) ??
+          activeSub.nodes[0]!
+        await selectMihomoNode(targetNode.name).catch(() => undefined)
         setProcessProxy(`http://127.0.0.1:${activeMixedPort}`)
+      } else {
+        stopMihomo()
+        setProcessProxy(null)
       }
-    } else if (latest.mode === "simple") {
-      if (!latest.simpleProxy) stopMihomo()
-    } else if (latest.mode === "subscription" && latest.activeSubscriptionId === id) {
+    } else if (latest.mode === "simple" && latest.simpleProxy?.startsWith("socks")) {
+      const parsed = new URL(latest.simpleProxy)
+      const socksNode: ProxyNode = {
+        name: "simple-socks",
+        type: "socks5",
+        server: parsed.hostname,
+        port: Number(parsed.port || 1080),
+        delay: null,
+        raw: {
+          name: "simple-socks",
+          type: "socks5",
+          server: parsed.hostname,
+          port: Number(parsed.port || 1080),
+          ...(parsed.username ? { username: decodeURIComponent(parsed.username) } : {}),
+          ...(parsed.password ? { password: decodeURIComponent(parsed.password) } : {}),
+        },
+      }
+      await startMihomo([socksNode], `simple:${latest.simpleProxy}`)
+      await selectMihomoNode("simple-socks")
       setProcessProxy(`http://127.0.0.1:${activeMixedPort}`)
+    } else {
+      stopMihomo()
     }
 
     return getStatus()
@@ -672,7 +733,8 @@ export async function rotateOnRateLimit(): Promise<{ readonly switched: boolean;
     const sub = state.subscriptions.find((s) => s.id === state.activeSubscriptionId) ?? state.subscriptions[0]
     if (!sub) return { switched: false }
 
-    const healthy = sortNodesByDelay(sub.nodes.filter((n) => n.delay !== -1))
+    const testedHealthy = sortNodesByDelay(sub.nodes.filter((n) => n.delay !== null && n.delay > 0))
+    const healthy = testedHealthy.length > 0 ? testedHealthy : sortNodesByDelay(sub.nodes.filter((n) => n.delay !== -1))
     if (healthy.length === 0) return { switched: false }
 
     const currentIndex = healthy.findIndex((n) => n.name === state.activeNodeName)

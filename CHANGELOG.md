@@ -75,6 +75,7 @@ Release notes for OpenCode V2, newest first.
 
 #### Improvements
 
+- Enhanced Network Settings with three explicit modes (`direct` 直连模式 / `simple` 简单代理 / `subscription` 订阅代理), enlarged node dropdown width/height to prevent truncation, fixed edit/delete icon rendering in Subscriptions tab, ensured Mihomo kernel only runs when needed and tears down cleanly without leaking streams/child processes or touching OS-level proxies, and prioritized tested healthy nodes (`delay > 0`, not `-1`) during 429 rate-limit auto-failover.
 - Split Network Settings into two tabs ("设置" Settings and "订阅" Subscriptions): added subscription CRUD, pull/parse, latency testing with ascending sort, an "启用订阅代理" switch with cascading subscription/node dropdowns, and SOCKS5 support in simple proxy mode.
 - Added dedicated "网络设置" (Network Settings) tab situated immediately below "偏好设置" (Preferences) with a globe icon; migrated network proxy configuration and egress checking out of Preferences into Network Settings, and updated search catalog keywords for direct navigation.
 - Added new "请求诊断与标头" (Diagnostics & Headers) settings tab directly below the "实验" (Experimental) tab, providing read-only client request metadata inspection (complete `User-Agent`, client type, project hash, session affinity explanation, authentication type, network egress IP status) and custom request headers management (CRUD, presets, toggle, local storage persistence).

@@ -336,7 +336,9 @@ const layer = Layer.effect(
             const isRateLimit =
               err.type === "provider.rate-limit" ||
               err.type === "provider.free-limit" ||
-              ("status" in err && err.status === 429)
+              ("status" in err && err.status === 429) ||
+              err.message.includes("429") ||
+              err.message.toLowerCase().includes("rate limit")
             const rotated = isRateLimit
               ? yield* Effect.tryPromise(() => SubscriptionProxy.rotateOnRateLimit()).pipe(
                   Effect.orElseSucceed(() => ({ switched: false as const })),

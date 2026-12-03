@@ -4856,7 +4856,7 @@ export type ExperimentalNetworkFingerprintInput = {
 export type ExperimentalNetworkFingerprintOutput = { ok: boolean }
 
 export type ExperimentalNetworkProxyStateOutput = {
-  mode: "simple" | "subscription"
+  mode: "direct" | "simple" | "subscription"
   simpleProxy: string | null
   activeSubscriptionId: string | null
   activeNodeName: string | null
@@ -4873,14 +4873,14 @@ export type ExperimentalNetworkProxyStateOutput = {
 }
 
 export type ExperimentalNetworkProxyModeInput = {
-  readonly mode: "simple" | "subscription"
+  readonly mode: "direct" | "simple" | "subscription"
   readonly simpleProxy?: string | null | undefined
   readonly activeSubscriptionId?: string | null | undefined
   readonly activeNodeName?: string | null | undefined
 }
 
 export type ExperimentalNetworkProxyModeOutput = {
-  mode: "simple" | "subscription"
+  mode: "direct" | "simple" | "subscription"
   simpleProxy: string | null
   activeSubscriptionId: string | null
   activeNodeName: string | null
@@ -4903,7 +4903,7 @@ export type ExperimentalNetworkSubscriptionsUpsertInput = {
 }
 
 export type ExperimentalNetworkSubscriptionsUpsertOutput = {
-  mode: "simple" | "subscription"
+  mode: "direct" | "simple" | "subscription"
   simpleProxy: string | null
   activeSubscriptionId: string | null
   activeNodeName: string | null
@@ -4922,7 +4922,7 @@ export type ExperimentalNetworkSubscriptionsUpsertOutput = {
 export type ExperimentalNetworkSubscriptionsDeleteInput = { readonly id: string }
 
 export type ExperimentalNetworkSubscriptionsDeleteOutput = {
-  mode: "simple" | "subscription"
+  mode: "direct" | "simple" | "subscription"
   simpleProxy: string | null
   activeSubscriptionId: string | null
   activeNodeName: string | null
@@ -4941,7 +4941,7 @@ export type ExperimentalNetworkSubscriptionsDeleteOutput = {
 export type ExperimentalNetworkSubscriptionsFetchInput = { readonly id: string }
 
 export type ExperimentalNetworkSubscriptionsFetchOutput = {
-  mode: "simple" | "subscription"
+  mode: "direct" | "simple" | "subscription"
   simpleProxy: string | null
   activeSubscriptionId: string | null
   activeNodeName: string | null
@@ -4960,7 +4960,7 @@ export type ExperimentalNetworkSubscriptionsFetchOutput = {
 export type ExperimentalNetworkSubscriptionsTestInput = { readonly id: string }
 
 export type ExperimentalNetworkSubscriptionsTestOutput = {
-  mode: "simple" | "subscription"
+  mode: "direct" | "simple" | "subscription"
   simpleProxy: string | null
   activeSubscriptionId: string | null
   activeNodeName: string | null

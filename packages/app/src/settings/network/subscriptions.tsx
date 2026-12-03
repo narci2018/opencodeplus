@@ -235,14 +235,14 @@ export const NetworkSubscriptions: Component<{
                         <span>{testingId() === sub.id ? "测速中…" : "测延迟"}</span>
                       </Button>
                       <IconButton
-                        icon="edit"
+                        icon={<Icon name="edit" size="small" />}
                         size="small"
                         variant="ghost"
                         aria-label="编辑订阅"
                         onClick={() => startEdit(sub)}
                       />
                       <IconButton
-                        icon="trash"
+                        icon={<Icon name="trash" size="small" />}
                         size="small"
                         variant="ghost"
                         aria-label="删除订阅"
@@ -251,14 +251,16 @@ export const NetworkSubscriptions: Component<{
                     </div>
                   </div>
 
-                  <div class="mt-3 flex flex-wrap items-center gap-3 border-t border-[var(--border-weak-base)] pt-3">
-                    <span class="text-12-medium text-[var(--text-weak)]">节点列表（按延迟升序）：</span>
+                  <div class="mt-3 flex flex-col gap-2 border-t border-[var(--border-weak-base)] pt-3 sm:flex-row sm:items-center">
+                    <span class="shrink-0 text-12-medium text-[var(--text-weak)]">节点列表（按延迟升序）：</span>
                     <Show
                       when={sortedNodes().length > 0}
                       fallback={<span class="text-12-regular text-[var(--text-weaker)]">请先点击「拉取订阅」</span>}
                     >
-                      <div class="min-w-[260px] flex-1 sm:max-w-[420px]">
+                      <div class="min-w-0 flex-1">
                         <Select
+                          class="network-node-select"
+                          contentClass="network-node-select-content"
                           options={sortedNodes()}
                           current={currentNode()}
                           value={(n) => n.name}

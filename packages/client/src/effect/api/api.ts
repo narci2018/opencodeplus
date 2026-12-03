@@ -2798,7 +2798,7 @@ export type ExperimentalNetworkFingerprintOperation<E = never> = (
 ) => Effect.Effect<ExperimentalNetworkFingerprintOutput, E>
 
 export type ExperimentalNetworkProxyStateOutput = {
-  readonly mode: "simple" | "subscription"
+  readonly mode: "direct" | "simple" | "subscription"
   readonly simpleProxy: string | null
   readonly activeSubscriptionId: string | null
   readonly activeNodeName: string | null
@@ -2825,13 +2825,13 @@ export type ExperimentalNetworkProxyStateOperation<E = never> = () => Effect.Eff
 >
 
 export type ExperimentalNetworkProxyModeInput = {
-  readonly mode: "simple" | "subscription"
+  readonly mode: "direct" | "simple" | "subscription"
   readonly simpleProxy?: string | null | undefined
   readonly activeSubscriptionId?: string | null | undefined
   readonly activeNodeName?: string | null | undefined
 }
 export type ExperimentalNetworkProxyModeOutput = {
-  readonly mode: "simple" | "subscription"
+  readonly mode: "direct" | "simple" | "subscription"
   readonly simpleProxy: string | null
   readonly activeSubscriptionId: string | null
   readonly activeNodeName: string | null
@@ -2862,7 +2862,7 @@ export type ExperimentalNetworkSubscriptionsUpsertInput = {
   readonly url: string
 }
 export type ExperimentalNetworkSubscriptionsUpsertOutput = {
-  readonly mode: "simple" | "subscription"
+  readonly mode: "direct" | "simple" | "subscription"
   readonly simpleProxy: string | null
   readonly activeSubscriptionId: string | null
   readonly activeNodeName: string | null
@@ -2889,7 +2889,7 @@ export type ExperimentalNetworkSubscriptionsUpsertOperation<E = never> = (
 
 export type ExperimentalNetworkSubscriptionsDeleteInput = { readonly id: string }
 export type ExperimentalNetworkSubscriptionsDeleteOutput = {
-  readonly mode: "simple" | "subscription"
+  readonly mode: "direct" | "simple" | "subscription"
   readonly simpleProxy: string | null
   readonly activeSubscriptionId: string | null
   readonly activeNodeName: string | null
@@ -2916,7 +2916,7 @@ export type ExperimentalNetworkSubscriptionsDeleteOperation<E = never> = (
 
 export type ExperimentalNetworkSubscriptionsFetchInput = { readonly id: string }
 export type ExperimentalNetworkSubscriptionsFetchOutput = {
-  readonly mode: "simple" | "subscription"
+  readonly mode: "direct" | "simple" | "subscription"
   readonly simpleProxy: string | null
   readonly activeSubscriptionId: string | null
   readonly activeNodeName: string | null
@@ -2943,7 +2943,7 @@ export type ExperimentalNetworkSubscriptionsFetchOperation<E = never> = (
 
 export type ExperimentalNetworkSubscriptionsTestInput = { readonly id: string }
 export type ExperimentalNetworkSubscriptionsTestOutput = {
-  readonly mode: "simple" | "subscription"
+  readonly mode: "direct" | "simple" | "subscription"
   readonly simpleProxy: string | null
   readonly activeSubscriptionId: string | null
   readonly activeNodeName: string | null

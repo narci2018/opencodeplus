@@ -62,7 +62,7 @@ export const SubscriptionSchema = Schema.Struct({
 })
 
 export const ProxyRuntimeStatusSchema = Schema.Struct({
-  mode: Schema.Union([Schema.Literal("simple"), Schema.Literal("subscription")]),
+  mode: Schema.Union([Schema.Literal("direct"), Schema.Literal("simple"), Schema.Literal("subscription")]),
   simpleProxy: Schema.NullOr(Schema.String),
   activeSubscriptionId: Schema.NullOr(Schema.String),
   activeNodeName: Schema.NullOr(Schema.String),
@@ -73,7 +73,7 @@ export const ProxyRuntimeStatusSchema = Schema.Struct({
 })
 
 export const ProxyModePayload = Schema.Struct({
-  mode: Schema.Union([Schema.Literal("simple"), Schema.Literal("subscription")]),
+  mode: Schema.Union([Schema.Literal("direct"), Schema.Literal("simple"), Schema.Literal("subscription")]),
   simpleProxy: Schema.optional(Schema.NullOr(Schema.String)),
   activeSubscriptionId: Schema.optional(Schema.NullOr(Schema.String)),
   activeNodeName: Schema.optional(Schema.NullOr(Schema.String)),

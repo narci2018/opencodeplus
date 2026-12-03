@@ -1,7 +1,7 @@
-import { Component, createEffect, createMemo, createSignal, Show } from "solid-js"
+import { Component, createEffect, createMemo, createSignal, Match, Show, Switch } from "solid-js"
 import { Button } from "@opencode/ui/button"
+import { SegmentedControl, SegmentedControlItem } from "@opencode/ui/segmented-control"
 import { Select } from "@opencode/ui/select"
-import { Switch } from "@opencode/ui/switch"
 import { TextInput } from "@opencode/ui/text-input"
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform, type NetworkEgress } from "@/runtime/platform/platform"
@@ -11,6 +11,9 @@ import { SettingsRow } from "@/settings/row"
 import { SettingsList } from "@/settings/list"
 import { formatNodeLabel, sortNodesByDelay, type ProxyRuntimeStatus } from "@/settings/network/shared"
 import "@/settings/settings.css"
+import "@/settings/network/network.css"
+
+type ProxyMode = "direct" | "simple" | "subscription"
 
 export const NetworkProxySetting: Component<{
   status?: ProxyRuntimeStatus
@@ -26,7 +29,7 @@ export const NetworkProxySetting: Component<{
   const [egressError, setEgressError] = createSignal<string | null>(null)
   const [checking, setChecking] = createSignal(false)
 
-  const subscriptionEnabled = () => props.status?.mode === "subscription"
+  const mode = (): ProxyMode => props.status?.mode ?? "direct"
   const subscriptions = () => props.status?.subscriptions ?? []
 
   const activeSubscription = createMemo(
@@ -45,7 +48,7 @@ export const NetworkProxySetting: Component<{
   })
 
   const applyMode = async (input: {
-    mode: "simple" | "subscription"
+    mode: ProxyMode
     simpleProxy?: string | null
     activeSubscriptionId?: string | null
     activeNodeName?: string | null
@@ -60,8 +63,10 @@ export const NetworkProxySetting: Component<{
     }
   }
 
-  const toggleSubscriptionMode = async (enabled: boolean) => {
-    if (enabled && subscriptions().length === 0) {
+  const switchMode = async (nextMode: ProxyMode) => {
+    if (nextMode === mode()) return
+
+    if (nextMode === "subscription" && subscriptions().length === 0) {
       showToast({
         variant: "error",
         title: "请先添加并拉取订阅",
@@ -69,24 +74,41 @@ export const NetworkProxySetting: Component<{
       })
       return
     }
+
     const sub = activeSubscription()
-    const firstHealthy = sub ? (sortNodesByDelay(sub.nodes).find((n) => n.delay !== -1) ?? sub.nodes[0]) : undefined
+    const firstHealthy = sub
+      ? (sortNodesByDelay(sub.nodes).find((n) => n.delay !== null && n.delay > 0) ??
+        sortNodesByDelay(sub.nodes).find((n) => n.delay !== -1) ??
+        sub.nodes[0])
+      : undefined
+
     try {
       const next = await applyMode({
-        mode: enabled ? "subscription" : "simple",
-        activeSubscriptionId: enabled ? (sub?.id ?? null) : props.status?.activeSubscriptionId,
-        activeNodeName: enabled ? (props.status?.activeNodeName ?? firstHealthy?.name ?? null) : props.status?.activeNodeName,
+        mode: nextMode,
+        activeSubscriptionId: nextMode === "subscription" ? (sub?.id ?? null) : props.status?.activeSubscriptionId,
+        activeNodeName:
+          nextMode === "subscription"
+            ? (props.status?.activeNodeName ?? firstHealthy?.name ?? null)
+            : props.status?.activeNodeName,
       })
+      const titles: Record<ProxyMode, string> = {
+        direct: "已切换为直连模式（已释放代理内核资源）",
+        simple: "已切换为简单代理模式",
+        subscription: "已启用订阅代理模式",
+      }
       showToast({
         variant: "success",
         icon: "circle-check",
-        title: enabled ? "已启用订阅代理" : "已切换为简单代理模式",
-        description: enabled && next.runningPort ? `本地内核端口: 127.0.0.1:${next.runningPort}` : undefined,
+        title: titles[nextMode],
+        description:
+          nextMode === "subscription" && next.runningPort
+            ? `本地内核端口: 127.0.0.1:${next.runningPort}`
+            : undefined,
       })
     } catch (error) {
       showToast({
         variant: "error",
-        title: "切换代理模式失败",
+        title: "切换网络模式失败",
         description: error instanceof Error ? error.message : String(error),
       })
     }
@@ -109,7 +131,7 @@ export const NetworkProxySetting: Component<{
       showToast({
         variant: "success",
         icon: "circle-check",
-        title: url === undefined ? "代理已清除" : "简单代理已生效",
+        title: url === undefined ? "简单代理已清除" : "简单代理已生效",
       })
     } catch (error) {
       setValue(stored)
@@ -124,7 +146,10 @@ export const NetworkProxySetting: Component<{
   const selectSubscription = async (subId: string) => {
     const sub = subscriptions().find((s) => s.id === subId)
     if (!sub) return
-    const firstNode = sortNodesByDelay(sub.nodes).find((n) => n.delay !== -1) ?? sub.nodes[0]
+    const firstNode =
+      sortNodesByDelay(sub.nodes).find((n) => n.delay !== null && n.delay > 0) ??
+      sortNodesByDelay(sub.nodes).find((n) => n.delay !== -1) ??
+      sub.nodes[0]
     try {
       await applyMode({
         mode: "subscription",
@@ -187,25 +212,40 @@ export const NetworkProxySetting: Component<{
   return (
     <SettingsList>
       <SettingsRow
-        title="启用订阅代理"
-        description="默认使用简单 HTTP/SOCKS 代理；开启后将启动内置 Mihomo 内核，支持选择订阅节点并在遇到 429 限流时自动切换可用节点。"
+        title="网络代理模式"
+        description="支持直连、简单 HTTP/SOCKS5 代理、以及内置 Mihomo 订阅代理三种模式；仅作用于本应用进程，不影响系统级其他代理。"
       >
-        <Switch
-          checked={subscriptionEnabled()}
+        <SegmentedControl
+          value={mode()}
           disabled={saving()}
-          onChange={toggleSubscriptionMode}
-          aria-label="启用订阅代理"
-        />
+          onChange={(val) => {
+            if (val === "direct" || val === "simple" || val === "subscription") {
+              void switchMode(val)
+            }
+          }}
+        >
+          <SegmentedControlItem value="direct">直连模式</SegmentedControlItem>
+          <SegmentedControlItem value="simple">简单代理</SegmentedControlItem>
+          <SegmentedControlItem value="subscription">订阅代理</SegmentedControlItem>
+        </SegmentedControl>
       </SettingsRow>
 
-      <Show
-        when={subscriptionEnabled()}
-        fallback={
+      <Switch>
+        <Match when={mode() === "direct"}>
+          <SettingsRow
+            title="直连状态"
+            description="当前所有模型调用直接连接目标服务器，不加载任何代理内核，无额外端口或进程占用。"
+          >
+            <span class="text-12-medium text-[var(--text-weak)]">已启用直连（内核未运行）</span>
+          </SettingsRow>
+        </Match>
+
+        <Match when={mode() === "simple"}>
           <SettingsRow
             title={language.t("settings.general.row.networkProxy.title")}
             description="支持 http://、https:// 或 socks5:// 本地代理地址（如 http://127.0.0.1:7890 或 socks5://127.0.0.1:1080）。"
           >
-            <div class="w-full sm:w-[280px]" data-action="settings-network-proxy">
+            <div class="w-full sm:w-[320px]" data-action="settings-network-proxy">
               <TextInput
                 type="text"
                 appearance="base"
@@ -225,60 +265,64 @@ export const NetworkProxySetting: Component<{
               />
             </div>
           </SettingsRow>
-        }
-      >
-        <SettingsRow
-          title="选择订阅"
-          description="从已添加的订阅中选择当前使用的代理池（二级联动）。"
-        >
-          <div class="w-full sm:w-[280px]">
-            <Select
-              options={subscriptions()}
-              current={activeSubscription()}
-              value={(s) => s.id}
-              label={(s) => `${s.name} (${s.nodes.length})`}
-              placement="bottom-end"
-              gutter={6}
-              disabled={saving()}
-              onSelect={(sub) => sub && void selectSubscription(sub.id)}
-            />
-          </div>
-        </SettingsRow>
+        </Match>
 
-        <SettingsRow
-          title="选择节点"
-          description="按延迟升序排列；调用免费模型遇到 429 时会自动切换至延迟不为 -1 的可用节点。"
-        >
-          <div class="w-full sm:w-[280px]">
-            <Select
-              options={sortedNodes()}
-              current={activeNode()}
-              value={(n) => n.name}
-              label={(n) => formatNodeLabel(n)}
-              placement="bottom-end"
-              gutter={6}
-              disabled={saving() || sortedNodes().length === 0}
-              onSelect={(node) => node && void selectNode(node.name)}
-            />
-          </div>
-        </SettingsRow>
-
-        <Show when={props.status?.runningPort}>
+        <Match when={mode() === "subscription"}>
           <SettingsRow
-            title="内核状态"
-            description="Mihomo 本地混合代理端口已随机分配并启动，LLM 请求将自动通过该端口转发。"
+            title="选择订阅"
+            description="从已添加的订阅中选择当前使用的代理池（二级联动）。"
           >
-            <div class="text-12-medium text-[var(--text-strong)]">
-              <code>127.0.0.1:{props.status?.runningPort}</code>
+            <div class="w-full sm:w-[340px]">
+              <Select
+                options={subscriptions()}
+                current={activeSubscription()}
+                value={(s) => s.id}
+                label={(s) => `${s.name} (${s.nodes.length})`}
+                placement="bottom-end"
+                gutter={6}
+                disabled={saving()}
+                onSelect={(sub) => sub && void selectSubscription(sub.id)}
+              />
             </div>
           </SettingsRow>
-        </Show>
-      </Show>
+
+          <SettingsRow
+            title="选择节点"
+            description="按延迟升序排列；调用免费模型遇到 429 时会自动切换至延迟不为 -1 且未超时的可用节点。"
+          >
+            <div class="w-full sm:w-[480px]">
+              <Select
+                class="network-node-select"
+                contentClass="network-node-select-content"
+                options={sortedNodes()}
+                current={activeNode()}
+                value={(n) => n.name}
+                label={(n) => formatNodeLabel(n)}
+                placement="bottom-end"
+                gutter={6}
+                disabled={saving() || sortedNodes().length === 0}
+                onSelect={(node) => node && void selectNode(node.name)}
+              />
+            </div>
+          </SettingsRow>
+
+          <Show when={props.status?.runningPort}>
+            <SettingsRow
+              title="内核状态"
+              description="Mihomo 本地混合代理端口已随机分配（仅监听 127.0.0.1，不影响系统级代理），关闭订阅模式后自动销毁。"
+            >
+              <div class="text-12-medium text-[var(--text-strong)]">
+                <code>127.0.0.1:{props.status?.runningPort}</code>
+              </div>
+            </SettingsRow>
+          </Show>
+        </Match>
+      </Switch>
 
       <Show when={platform.checkEgress}>
         <SettingsRow
           title={language.t("settings.general.row.networkProxy.egress.title")}
-          description="检测当前后台服务通过代理连接公网的实际出口 IP。"
+          description="检测当前后台服务通过代理或直连访问公网的实际出口 IP。"
         >
           <div class="flex flex-col items-end gap-1.5">
             <div class="flex items-center gap-2">
