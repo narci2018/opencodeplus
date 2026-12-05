@@ -1,6 +1,7 @@
 export type SettingsRootTab =
   | "general"
   | "network"
+  | "channels"
   | "appearance"
   | "notifications"
   | "shortcuts"
@@ -69,6 +70,7 @@ export type SettingsTransientView = Pick<SettingsView, "target" | "searchActivat
 const rootTabs: Record<SettingsRootTab, true> = {
   general: true,
   network: true,
+  channels: true,
   appearance: true,
   notifications: true,
   shortcuts: true,

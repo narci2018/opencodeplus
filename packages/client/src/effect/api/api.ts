@@ -2980,6 +2980,278 @@ export interface ExperimentalNetworkApi<E = never> {
   readonly subscriptionsTest: ExperimentalNetworkSubscriptionsTestOperation<E>
 }
 
+export type ExperimentalServerChannelsStatusOutput = {
+  readonly store: {
+    readonly wechat: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly botToken: string | null
+      readonly botId: string | null
+      readonly baseUrl: string
+      readonly updatesBuf: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly feishu: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly appId: string
+      readonly appSecret: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly recentVisitors: ReadonlyArray<{
+      readonly platform: "wechat" | "feishu"
+      readonly userId: string
+      readonly lastMessage: string
+      readonly timestamp: string
+    }>
+  }
+  readonly wechatStatus: { readonly running: boolean; readonly lastError: string | null }
+  readonly feishuStatus: { readonly running: boolean; readonly lastError: string | null }
+}
+export type ExperimentalServerChannelsStatusOperation<E = never> = () => Effect.Effect<
+  ExperimentalServerChannelsStatusOutput,
+  E
+>
+
+export type ExperimentalServerChannelsUpdateWechatInput = {
+  readonly enabled?: boolean | undefined
+  readonly allowlistOnly?: boolean | undefined
+  readonly allowedUsers?: ReadonlyArray<string> | undefined
+  readonly defaultProjectId?: string | null | undefined
+  readonly autoPermission?: boolean | undefined
+}
+export type ExperimentalServerChannelsUpdateWechatOutput = {
+  readonly store: {
+    readonly wechat: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly botToken: string | null
+      readonly botId: string | null
+      readonly baseUrl: string
+      readonly updatesBuf: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly feishu: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly appId: string
+      readonly appSecret: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly recentVisitors: ReadonlyArray<{
+      readonly platform: "wechat" | "feishu"
+      readonly userId: string
+      readonly lastMessage: string
+      readonly timestamp: string
+    }>
+  }
+  readonly wechatStatus: { readonly running: boolean; readonly lastError: string | null }
+  readonly feishuStatus: { readonly running: boolean; readonly lastError: string | null }
+}
+export type ExperimentalServerChannelsUpdateWechatOperation<E = never> = (
+  input?: ExperimentalServerChannelsUpdateWechatInput,
+) => Effect.Effect<ExperimentalServerChannelsUpdateWechatOutput, E>
+
+export type ExperimentalServerChannelsUpdateFeishuInput = {
+  readonly enabled?: boolean | undefined
+  readonly allowlistOnly?: boolean | undefined
+  readonly allowedUsers?: ReadonlyArray<string> | undefined
+  readonly appId?: string | undefined
+  readonly appSecret?: string | undefined
+  readonly defaultProjectId?: string | null | undefined
+  readonly autoPermission?: boolean | undefined
+}
+export type ExperimentalServerChannelsUpdateFeishuOutput = {
+  readonly store: {
+    readonly wechat: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly botToken: string | null
+      readonly botId: string | null
+      readonly baseUrl: string
+      readonly updatesBuf: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly feishu: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly appId: string
+      readonly appSecret: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly recentVisitors: ReadonlyArray<{
+      readonly platform: "wechat" | "feishu"
+      readonly userId: string
+      readonly lastMessage: string
+      readonly timestamp: string
+    }>
+  }
+  readonly wechatStatus: { readonly running: boolean; readonly lastError: string | null }
+  readonly feishuStatus: { readonly running: boolean; readonly lastError: string | null }
+}
+export type ExperimentalServerChannelsUpdateFeishuOperation<E = never> = (
+  input?: ExperimentalServerChannelsUpdateFeishuInput,
+) => Effect.Effect<ExperimentalServerChannelsUpdateFeishuOutput, E>
+
+export type ExperimentalServerChannelsAddUserInput = { readonly platform: "wechat" | "feishu"; readonly userId: string }
+export type ExperimentalServerChannelsAddUserOutput = {
+  readonly store: {
+    readonly wechat: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly botToken: string | null
+      readonly botId: string | null
+      readonly baseUrl: string
+      readonly updatesBuf: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly feishu: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly appId: string
+      readonly appSecret: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly recentVisitors: ReadonlyArray<{
+      readonly platform: "wechat" | "feishu"
+      readonly userId: string
+      readonly lastMessage: string
+      readonly timestamp: string
+    }>
+  }
+  readonly wechatStatus: { readonly running: boolean; readonly lastError: string | null }
+  readonly feishuStatus: { readonly running: boolean; readonly lastError: string | null }
+}
+export type ExperimentalServerChannelsAddUserOperation<E = never> = (
+  input: ExperimentalServerChannelsAddUserInput,
+) => Effect.Effect<ExperimentalServerChannelsAddUserOutput, E>
+
+export type ExperimentalServerChannelsRemoveUserInput = {
+  readonly platform: "wechat" | "feishu"
+  readonly userId: string
+}
+export type ExperimentalServerChannelsRemoveUserOutput = {
+  readonly store: {
+    readonly wechat: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly botToken: string | null
+      readonly botId: string | null
+      readonly baseUrl: string
+      readonly updatesBuf: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly feishu: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly appId: string
+      readonly appSecret: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly recentVisitors: ReadonlyArray<{
+      readonly platform: "wechat" | "feishu"
+      readonly userId: string
+      readonly lastMessage: string
+      readonly timestamp: string
+    }>
+  }
+  readonly wechatStatus: { readonly running: boolean; readonly lastError: string | null }
+  readonly feishuStatus: { readonly running: boolean; readonly lastError: string | null }
+}
+export type ExperimentalServerChannelsRemoveUserOperation<E = never> = (
+  input: ExperimentalServerChannelsRemoveUserInput,
+) => Effect.Effect<ExperimentalServerChannelsRemoveUserOutput, E>
+
+export type ExperimentalServerChannelsWechatQrStartOutput = {
+  readonly qrcode: string
+  readonly qrDataUrl: string
+  readonly qrContent: string
+}
+export type ExperimentalServerChannelsWechatQrStartOperation<E = never> = () => Effect.Effect<
+  ExperimentalServerChannelsWechatQrStartOutput,
+  E
+>
+
+export type ExperimentalServerChannelsWechatQrPollInput = { readonly qrcode: string }
+export type ExperimentalServerChannelsWechatQrPollOutput = {
+  readonly status: "waiting" | "scanned" | "confirmed" | "expired"
+  readonly botToken?: string | undefined
+  readonly botId?: string | undefined
+  readonly userId?: string | undefined
+  readonly baseUrl?: string | undefined
+}
+export type ExperimentalServerChannelsWechatQrPollOperation<E = never> = (
+  input: ExperimentalServerChannelsWechatQrPollInput,
+) => Effect.Effect<ExperimentalServerChannelsWechatQrPollOutput, E>
+
+export type ExperimentalServerChannelsWechatLogoutOutput = {
+  readonly store: {
+    readonly wechat: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly botToken: string | null
+      readonly botId: string | null
+      readonly baseUrl: string
+      readonly updatesBuf: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly feishu: {
+      readonly enabled: boolean
+      readonly allowlistOnly: boolean
+      readonly allowedUsers: ReadonlyArray<string>
+      readonly appId: string
+      readonly appSecret: string
+      readonly defaultProjectId: string | null
+      readonly autoPermission: boolean
+    }
+    readonly recentVisitors: ReadonlyArray<{
+      readonly platform: "wechat" | "feishu"
+      readonly userId: string
+      readonly lastMessage: string
+      readonly timestamp: string
+    }>
+  }
+  readonly wechatStatus: { readonly running: boolean; readonly lastError: string | null }
+  readonly feishuStatus: { readonly running: boolean; readonly lastError: string | null }
+}
+export type ExperimentalServerChannelsWechatLogoutOperation<E = never> = () => Effect.Effect<
+  ExperimentalServerChannelsWechatLogoutOutput,
+  E
+>
+
+export interface ExperimentalServerChannelsApi<E = never> {
+  readonly status: ExperimentalServerChannelsStatusOperation<E>
+  readonly updateWechat: ExperimentalServerChannelsUpdateWechatOperation<E>
+  readonly updateFeishu: ExperimentalServerChannelsUpdateFeishuOperation<E>
+  readonly addUser: ExperimentalServerChannelsAddUserOperation<E>
+  readonly removeUser: ExperimentalServerChannelsRemoveUserOperation<E>
+  readonly wechatQrStart: ExperimentalServerChannelsWechatQrStartOperation<E>
+  readonly wechatQrPoll: ExperimentalServerChannelsWechatQrPollOperation<E>
+  readonly wechatLogout: ExperimentalServerChannelsWechatLogoutOperation<E>
+}
+
 export type ExperimentalRulesFilesInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined
 }
@@ -3355,6 +3627,69 @@ export type NetworkSubscriptionsTestOutput = ExperimentalNetworkSubscriptionsTes
 /** @deprecated Use `ExperimentalNetworkSubscriptionsTestOperation`. Removed in the next minor. */
 export type NetworkSubscriptionsTestOperation<E = never> = ExperimentalNetworkSubscriptionsTestOperation<E>
 
+/** @deprecated Use `ExperimentalServerChannelsStatusOutput`. Removed in the next minor. */
+export type ServerChannelsStatusOutput = ExperimentalServerChannelsStatusOutput
+
+/** @deprecated Use `ExperimentalServerChannelsStatusOperation`. Removed in the next minor. */
+export type ServerChannelsStatusOperation<E = never> = ExperimentalServerChannelsStatusOperation<E>
+
+/** @deprecated Use `ExperimentalServerChannelsUpdateWechatInput`. Removed in the next minor. */
+export type ServerChannelsUpdateWechatInput = ExperimentalServerChannelsUpdateWechatInput
+
+/** @deprecated Use `ExperimentalServerChannelsUpdateWechatOutput`. Removed in the next minor. */
+export type ServerChannelsUpdateWechatOutput = ExperimentalServerChannelsUpdateWechatOutput
+
+/** @deprecated Use `ExperimentalServerChannelsUpdateWechatOperation`. Removed in the next minor. */
+export type ServerChannelsUpdateWechatOperation<E = never> = ExperimentalServerChannelsUpdateWechatOperation<E>
+
+/** @deprecated Use `ExperimentalServerChannelsUpdateFeishuInput`. Removed in the next minor. */
+export type ServerChannelsUpdateFeishuInput = ExperimentalServerChannelsUpdateFeishuInput
+
+/** @deprecated Use `ExperimentalServerChannelsUpdateFeishuOutput`. Removed in the next minor. */
+export type ServerChannelsUpdateFeishuOutput = ExperimentalServerChannelsUpdateFeishuOutput
+
+/** @deprecated Use `ExperimentalServerChannelsUpdateFeishuOperation`. Removed in the next minor. */
+export type ServerChannelsUpdateFeishuOperation<E = never> = ExperimentalServerChannelsUpdateFeishuOperation<E>
+
+/** @deprecated Use `ExperimentalServerChannelsAddUserInput`. Removed in the next minor. */
+export type ServerChannelsAddUserInput = ExperimentalServerChannelsAddUserInput
+
+/** @deprecated Use `ExperimentalServerChannelsAddUserOutput`. Removed in the next minor. */
+export type ServerChannelsAddUserOutput = ExperimentalServerChannelsAddUserOutput
+
+/** @deprecated Use `ExperimentalServerChannelsAddUserOperation`. Removed in the next minor. */
+export type ServerChannelsAddUserOperation<E = never> = ExperimentalServerChannelsAddUserOperation<E>
+
+/** @deprecated Use `ExperimentalServerChannelsRemoveUserInput`. Removed in the next minor. */
+export type ServerChannelsRemoveUserInput = ExperimentalServerChannelsRemoveUserInput
+
+/** @deprecated Use `ExperimentalServerChannelsRemoveUserOutput`. Removed in the next minor. */
+export type ServerChannelsRemoveUserOutput = ExperimentalServerChannelsRemoveUserOutput
+
+/** @deprecated Use `ExperimentalServerChannelsRemoveUserOperation`. Removed in the next minor. */
+export type ServerChannelsRemoveUserOperation<E = never> = ExperimentalServerChannelsRemoveUserOperation<E>
+
+/** @deprecated Use `ExperimentalServerChannelsWechatQrStartOutput`. Removed in the next minor. */
+export type ServerChannelsWechatQrStartOutput = ExperimentalServerChannelsWechatQrStartOutput
+
+/** @deprecated Use `ExperimentalServerChannelsWechatQrStartOperation`. Removed in the next minor. */
+export type ServerChannelsWechatQrStartOperation<E = never> = ExperimentalServerChannelsWechatQrStartOperation<E>
+
+/** @deprecated Use `ExperimentalServerChannelsWechatQrPollInput`. Removed in the next minor. */
+export type ServerChannelsWechatQrPollInput = ExperimentalServerChannelsWechatQrPollInput
+
+/** @deprecated Use `ExperimentalServerChannelsWechatQrPollOutput`. Removed in the next minor. */
+export type ServerChannelsWechatQrPollOutput = ExperimentalServerChannelsWechatQrPollOutput
+
+/** @deprecated Use `ExperimentalServerChannelsWechatQrPollOperation`. Removed in the next minor. */
+export type ServerChannelsWechatQrPollOperation<E = never> = ExperimentalServerChannelsWechatQrPollOperation<E>
+
+/** @deprecated Use `ExperimentalServerChannelsWechatLogoutOutput`. Removed in the next minor. */
+export type ServerChannelsWechatLogoutOutput = ExperimentalServerChannelsWechatLogoutOutput
+
+/** @deprecated Use `ExperimentalServerChannelsWechatLogoutOperation`. Removed in the next minor. */
+export type ServerChannelsWechatLogoutOperation<E = never> = ExperimentalServerChannelsWechatLogoutOperation<E>
+
 /** @deprecated Use `ExperimentalRulesFilesInput`. Removed in the next minor. */
 export type RulesFilesInput = ExperimentalRulesFilesInput
 
@@ -3397,6 +3732,9 @@ export type UsageApi<E = never> = ExperimentalUsageApi<E>
 /** @deprecated Use `ExperimentalNetworkApi`. Removed in the next minor. */
 export type NetworkApi<E = never> = ExperimentalNetworkApi<E>
 
+/** @deprecated Use `ExperimentalServerChannelsApi`. Removed in the next minor. */
+export type ServerChannelsApi<E = never> = ExperimentalServerChannelsApi<E>
+
 /** @deprecated Use `ExperimentalRulesApi`. Removed in the next minor. */
 export type RulesApi<E = never> = ExperimentalRulesApi<E>
 
@@ -3419,6 +3757,7 @@ export interface AppApi<E = never> {
     readonly migration: ExperimentalMigrationApi<E>
     readonly usage: ExperimentalUsageApi<E>
     readonly network: ExperimentalNetworkApi<E>
+    readonly "server.channels": ExperimentalServerChannelsApi<E>
     readonly rules: ExperimentalRulesApi<E>
     readonly ports: ExperimentalPortsApi<E>
     readonly config: ExperimentalConfigApi<E>
@@ -3510,6 +3849,33 @@ export interface AppApi<E = never> {
 
     /** @deprecated Use `client.experimental.network.subscriptionsTest`. Removed in the next minor. */
     readonly subscriptionsTest: ExperimentalNetworkSubscriptionsTestOperation<E>
+  }
+
+  /** @deprecated Use `client.experimental.server.channels`. Removed in the next minor. */
+  readonly "server.channels": {
+    /** @deprecated Use `client.experimental.server.channels.status`. Removed in the next minor. */
+    readonly status: ExperimentalServerChannelsStatusOperation<E>
+
+    /** @deprecated Use `client.experimental.server.channels.updateWechat`. Removed in the next minor. */
+    readonly updateWechat: ExperimentalServerChannelsUpdateWechatOperation<E>
+
+    /** @deprecated Use `client.experimental.server.channels.updateFeishu`. Removed in the next minor. */
+    readonly updateFeishu: ExperimentalServerChannelsUpdateFeishuOperation<E>
+
+    /** @deprecated Use `client.experimental.server.channels.addUser`. Removed in the next minor. */
+    readonly addUser: ExperimentalServerChannelsAddUserOperation<E>
+
+    /** @deprecated Use `client.experimental.server.channels.removeUser`. Removed in the next minor. */
+    readonly removeUser: ExperimentalServerChannelsRemoveUserOperation<E>
+
+    /** @deprecated Use `client.experimental.server.channels.wechatQrStart`. Removed in the next minor. */
+    readonly wechatQrStart: ExperimentalServerChannelsWechatQrStartOperation<E>
+
+    /** @deprecated Use `client.experimental.server.channels.wechatQrPoll`. Removed in the next minor. */
+    readonly wechatQrPoll: ExperimentalServerChannelsWechatQrPollOperation<E>
+
+    /** @deprecated Use `client.experimental.server.channels.wechatLogout`. Removed in the next minor. */
+    readonly wechatLogout: ExperimentalServerChannelsWechatLogoutOperation<E>
   }
 
   /** @deprecated Use `client.experimental.rules`. Removed in the next minor. */

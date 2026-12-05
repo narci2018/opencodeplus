@@ -29,6 +29,7 @@ import { IntegrationGroup } from "./groups/integration.js"
 import { WebSearchGroup } from "./groups/websearch.js"
 import { UsageGroup } from "./groups/usage.js"
 import { NetworkGroup } from "./groups/network.js"
+import { ChannelsGroup } from "./groups/channels.js"
 import { RulesGroup } from "./groups/rules.js"
 import { PortsGroup } from "./groups/ports.js"
 import { makeMcpGroup } from "./groups/mcp.js"
@@ -107,6 +108,7 @@ type ApiGroups<
   | typeof VoiceGroup
   | typeof ExperimentalGroup
   | typeof NetworkGroup
+  | typeof ChannelsGroup
   | typeof CredentialGroup
   | typeof ProjectGroup
   | LocationGroups<LocationId>
@@ -203,6 +205,7 @@ const makeApiFromGroup = <
     .add(WebSearchGroup.middleware(locationMiddleware))
     .add(UsageGroup.middleware(locationMiddleware))
     .add(NetworkGroup)
+    .add(ChannelsGroup)
     .add(RulesGroup.middleware(locationMiddleware))
     .add(PortsGroup.middleware(locationMiddleware))
     .add(ConfigGroup.middleware(locationMiddleware))

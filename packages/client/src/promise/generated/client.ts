@@ -329,6 +329,19 @@ import type {
   ExperimentalNetworkSubscriptionsFetchOutput,
   ExperimentalNetworkSubscriptionsTestInput,
   ExperimentalNetworkSubscriptionsTestOutput,
+  ExperimentalServerChannelsStatusOutput,
+  ExperimentalServerChannelsUpdateWechatInput,
+  ExperimentalServerChannelsUpdateWechatOutput,
+  ExperimentalServerChannelsUpdateFeishuInput,
+  ExperimentalServerChannelsUpdateFeishuOutput,
+  ExperimentalServerChannelsAddUserInput,
+  ExperimentalServerChannelsAddUserOutput,
+  ExperimentalServerChannelsRemoveUserInput,
+  ExperimentalServerChannelsRemoveUserOutput,
+  ExperimentalServerChannelsWechatQrStartOutput,
+  ExperimentalServerChannelsWechatQrPollInput,
+  ExperimentalServerChannelsWechatQrPollOutput,
+  ExperimentalServerChannelsWechatLogoutOutput,
   ExperimentalRulesFilesInput,
   ExperimentalRulesFilesOutput,
   ExperimentalPortsStatusInput,
@@ -1848,6 +1861,115 @@ export function make(options: ClientOptions) {
             requestOptions,
           ),
       },
+      "server.channels": {
+        status: (requestOptions?: RequestOptions) =>
+          request<ExperimentalServerChannelsStatusOutput>(
+            {
+              method: "GET",
+              path: `/api/experimental/channels/status`,
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        updateWechat: (input?: ExperimentalServerChannelsUpdateWechatInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalServerChannelsUpdateWechatOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/channels/wechat`,
+              body: {
+                enabled: input?.["enabled"],
+                allowlistOnly: input?.["allowlistOnly"],
+                allowedUsers: input?.["allowedUsers"],
+                defaultProjectId: input?.["defaultProjectId"],
+                autoPermission: input?.["autoPermission"],
+              },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        updateFeishu: (input?: ExperimentalServerChannelsUpdateFeishuInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalServerChannelsUpdateFeishuOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/channels/feishu`,
+              body: {
+                enabled: input?.["enabled"],
+                allowlistOnly: input?.["allowlistOnly"],
+                allowedUsers: input?.["allowedUsers"],
+                appId: input?.["appId"],
+                appSecret: input?.["appSecret"],
+                defaultProjectId: input?.["defaultProjectId"],
+                autoPermission: input?.["autoPermission"],
+              },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        addUser: (input: ExperimentalServerChannelsAddUserInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalServerChannelsAddUserOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/channels/users/add`,
+              body: { platform: input["platform"], userId: input["userId"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        removeUser: (input: ExperimentalServerChannelsRemoveUserInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalServerChannelsRemoveUserOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/channels/users/remove`,
+              body: { platform: input["platform"], userId: input["userId"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        wechatQrStart: (requestOptions?: RequestOptions) =>
+          request<ExperimentalServerChannelsWechatQrStartOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/channels/wechat/qr-start`,
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        wechatQrPoll: (input: ExperimentalServerChannelsWechatQrPollInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalServerChannelsWechatQrPollOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/channels/wechat/qr-poll`,
+              body: { qrcode: input["qrcode"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        wechatLogout: (requestOptions?: RequestOptions) =>
+          request<ExperimentalServerChannelsWechatLogoutOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/channels/wechat/logout`,
+              successStatus: 200,
+              declaredStatuses: [400, 401, 503],
+              empty: false,
+            },
+            requestOptions,
+          ),
+      },
       rules: {
         files: (input?: ExperimentalRulesFilesInput, requestOptions?: RequestOptions) =>
           request<ExperimentalRulesFilesOutput>(
@@ -2957,6 +3079,25 @@ export function make(options: ClientOptions) {
       subscriptionsFetch: client.experimental.network.subscriptionsFetch,
       /** @deprecated Use `client.experimental.network.subscriptionsTest`. Removed in the next minor. */
       subscriptionsTest: client.experimental.network.subscriptionsTest,
+    },
+    /** @deprecated Use `client.experimental.server.channels`. Removed in the next minor. */
+    "server.channels": {
+      /** @deprecated Use `client.experimental.server.channels.status`. Removed in the next minor. */
+      status: client.experimental["server.channels"].status,
+      /** @deprecated Use `client.experimental.server.channels.updateWechat`. Removed in the next minor. */
+      updateWechat: client.experimental["server.channels"].updateWechat,
+      /** @deprecated Use `client.experimental.server.channels.updateFeishu`. Removed in the next minor. */
+      updateFeishu: client.experimental["server.channels"].updateFeishu,
+      /** @deprecated Use `client.experimental.server.channels.addUser`. Removed in the next minor. */
+      addUser: client.experimental["server.channels"].addUser,
+      /** @deprecated Use `client.experimental.server.channels.removeUser`. Removed in the next minor. */
+      removeUser: client.experimental["server.channels"].removeUser,
+      /** @deprecated Use `client.experimental.server.channels.wechatQrStart`. Removed in the next minor. */
+      wechatQrStart: client.experimental["server.channels"].wechatQrStart,
+      /** @deprecated Use `client.experimental.server.channels.wechatQrPoll`. Removed in the next minor. */
+      wechatQrPoll: client.experimental["server.channels"].wechatQrPoll,
+      /** @deprecated Use `client.experimental.server.channels.wechatLogout`. Removed in the next minor. */
+      wechatLogout: client.experimental["server.channels"].wechatLogout,
     },
     /** @deprecated Use `client.experimental.rules`. Removed in the next minor. */
     rules: {

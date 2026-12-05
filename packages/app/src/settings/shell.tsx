@@ -12,6 +12,7 @@ import { DialogServer } from "@/servers/connect/dialog"
 import { LocationProvider } from "@/workspaces/location"
 import { SettingsGeneral } from "./general/general"
 import { SettingsNetwork } from "./network/network"
+import { SettingsChannels } from "./channels/channels"
 import { SettingsAppearance } from "./appearance/appearance"
 import { experimentalSettingsAvailable, SettingsExperimental } from "./experimental/experimental"
 import { SettingsDiagnostics } from "./diagnostics/diagnostics"
@@ -50,6 +51,7 @@ import "@/settings/settings.css"
 const rootClientTabs = [
   { value: "general", icon: pageIcons.general, label: "settings.tab.preferences" },
   { value: "network", icon: pageIcons.network, label: "settings.tab.network" },
+  { value: "channels", icon: pageIcons.channels, label: "settings.tab.channels" },
   { value: "appearance", icon: pageIcons.appearance, label: "settings.general.section.appearance" },
   { value: "notifications", icon: pageIcons.notifications, label: "settings.tab.notifications" },
   { value: "shortcuts", icon: pageIcons.shortcuts, label: "settings.tab.shortcuts" },
@@ -362,6 +364,32 @@ function RootSettings() {
           {(server) => (
             <ServerProvider conn={server}>
               <SettingsNetwork />
+            </ServerProvider>
+          )}
+        </Show>
+      </Tabs.Content>
+      <Tabs.Content value="channels" class="settings-panel">
+        <Show
+          when={reachable()}
+          keyed
+          fallback={
+            <Show when={surface.server()}>
+              {(entry) => (
+                <SettingsServerUnavailable
+                  entry={entry()}
+                  title={language.t("settings.channels.title")}
+                  description={language.t("settings.channels.description")}
+                  headerAction={<SettingsServerSwitcher />}
+                  onManage={() => surface.openServers(entry().key)}
+                  onServerChange={selectServer}
+                />
+              )}
+            </Show>
+          }
+        >
+          {(server) => (
+            <ServerProvider conn={server}>
+              <SettingsChannels />
             </ServerProvider>
           )}
         </Show>

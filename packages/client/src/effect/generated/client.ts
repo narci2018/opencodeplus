@@ -327,6 +327,19 @@ import type {
   ExperimentalNetworkSubscriptionsFetchOutput,
   ExperimentalNetworkSubscriptionsTestInput,
   ExperimentalNetworkSubscriptionsTestOutput,
+  ExperimentalServerChannelsStatusOutput,
+  ExperimentalServerChannelsUpdateWechatInput,
+  ExperimentalServerChannelsUpdateWechatOutput,
+  ExperimentalServerChannelsUpdateFeishuInput,
+  ExperimentalServerChannelsUpdateFeishuOutput,
+  ExperimentalServerChannelsAddUserInput,
+  ExperimentalServerChannelsAddUserOutput,
+  ExperimentalServerChannelsRemoveUserInput,
+  ExperimentalServerChannelsRemoveUserOutput,
+  ExperimentalServerChannelsWechatQrStartOutput,
+  ExperimentalServerChannelsWechatQrPollInput,
+  ExperimentalServerChannelsWechatQrPollOutput,
+  ExperimentalServerChannelsWechatLogoutOutput,
   ExperimentalRulesFilesInput,
   ExperimentalRulesFilesOutput,
   ExperimentalPortsStatusInput,
@@ -2015,6 +2028,84 @@ const adaptGroupExperimentalNetwork = (raw: RawClient["server.network"]) => ({
   subscriptionsTest: EndpointExperimentalNetworkSubscriptionsTest(raw),
 })
 
+const EndpointExperimentalServerChannelsStatus = (raw: RawClient["server.channels"]) => () =>
+  preserveEffect<ExperimentalServerChannelsStatusOutput>()(
+    raw["channels.status"]({}).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointExperimentalServerChannelsUpdateWechat =
+  (raw: RawClient["server.channels"]) => (input?: ExperimentalServerChannelsUpdateWechatInput) =>
+    preserveEffect<ExperimentalServerChannelsUpdateWechatOutput>()(
+      raw["channels.updateWechat"]({
+        payload: {
+          enabled: input?.["enabled"],
+          allowlistOnly: input?.["allowlistOnly"],
+          allowedUsers: input?.["allowedUsers"],
+          defaultProjectId: input?.["defaultProjectId"],
+          autoPermission: input?.["autoPermission"],
+        },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalServerChannelsUpdateFeishu =
+  (raw: RawClient["server.channels"]) => (input?: ExperimentalServerChannelsUpdateFeishuInput) =>
+    preserveEffect<ExperimentalServerChannelsUpdateFeishuOutput>()(
+      raw["channels.updateFeishu"]({
+        payload: {
+          enabled: input?.["enabled"],
+          allowlistOnly: input?.["allowlistOnly"],
+          allowedUsers: input?.["allowedUsers"],
+          appId: input?.["appId"],
+          appSecret: input?.["appSecret"],
+          defaultProjectId: input?.["defaultProjectId"],
+          autoPermission: input?.["autoPermission"],
+        },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalServerChannelsAddUser =
+  (raw: RawClient["server.channels"]) => (input: ExperimentalServerChannelsAddUserInput) =>
+    preserveEffect<ExperimentalServerChannelsAddUserOutput>()(
+      raw["channels.addUser"]({ payload: { platform: input["platform"], userId: input["userId"] } }).pipe(
+        Effect.mapError(mapClientError),
+      ),
+    )
+
+const EndpointExperimentalServerChannelsRemoveUser =
+  (raw: RawClient["server.channels"]) => (input: ExperimentalServerChannelsRemoveUserInput) =>
+    preserveEffect<ExperimentalServerChannelsRemoveUserOutput>()(
+      raw["channels.removeUser"]({ payload: { platform: input["platform"], userId: input["userId"] } }).pipe(
+        Effect.mapError(mapClientError),
+      ),
+    )
+
+const EndpointExperimentalServerChannelsWechatQrStart = (raw: RawClient["server.channels"]) => () =>
+  preserveEffect<ExperimentalServerChannelsWechatQrStartOutput>()(
+    raw["channels.wechatQrStart"]({}).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointExperimentalServerChannelsWechatQrPoll =
+  (raw: RawClient["server.channels"]) => (input: ExperimentalServerChannelsWechatQrPollInput) =>
+    preserveEffect<ExperimentalServerChannelsWechatQrPollOutput>()(
+      raw["channels.wechatQrPoll"]({ payload: { qrcode: input["qrcode"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalServerChannelsWechatLogout = (raw: RawClient["server.channels"]) => () =>
+  preserveEffect<ExperimentalServerChannelsWechatLogoutOutput>()(
+    raw["channels.wechatLogout"]({}).pipe(Effect.mapError(mapClientError)),
+  )
+
+const adaptGroupExperimentalServerChannels = (raw: RawClient["server.channels"]) => ({
+  status: EndpointExperimentalServerChannelsStatus(raw),
+  updateWechat: EndpointExperimentalServerChannelsUpdateWechat(raw),
+  updateFeishu: EndpointExperimentalServerChannelsUpdateFeishu(raw),
+  addUser: EndpointExperimentalServerChannelsAddUser(raw),
+  removeUser: EndpointExperimentalServerChannelsRemoveUser(raw),
+  wechatQrStart: EndpointExperimentalServerChannelsWechatQrStart(raw),
+  wechatQrPoll: EndpointExperimentalServerChannelsWechatQrPoll(raw),
+  wechatLogout: EndpointExperimentalServerChannelsWechatLogout(raw),
+})
+
 const EndpointExperimentalRulesFiles = (raw: RawClient["server.rules"]) => (input?: ExperimentalRulesFilesInput) =>
   preserveEffect<ExperimentalRulesFilesOutput>()(
     raw["rules.files"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
@@ -2085,6 +2176,7 @@ const adaptClient = (raw: RawClient) => {
       migration: adaptGroupExperimentalMigration(raw["server.migration"]),
       usage: adaptGroupExperimentalUsage(raw["server.usage"]),
       network: adaptGroupExperimentalNetwork(raw["server.network"]),
+      "server.channels": adaptGroupExperimentalServerChannels(raw["server.channels"]),
       rules: adaptGroupExperimentalRules(raw["server.rules"]),
       ports: adaptGroupExperimentalPorts(raw["server.ports"]),
       config: adaptGroupExperimentalConfig(raw["server.config"]),
@@ -2221,6 +2313,25 @@ const adaptClient = (raw: RawClient) => {
       subscriptionsFetch: client.experimental.network.subscriptionsFetch,
       /** @deprecated Use `client.experimental.network.subscriptionsTest`. Removed in the next minor. */
       subscriptionsTest: client.experimental.network.subscriptionsTest,
+    },
+    /** @deprecated Use `client.experimental.server.channels`. Removed in the next minor. */
+    "server.channels": {
+      /** @deprecated Use `client.experimental.server.channels.status`. Removed in the next minor. */
+      status: client.experimental["server.channels"].status,
+      /** @deprecated Use `client.experimental.server.channels.updateWechat`. Removed in the next minor. */
+      updateWechat: client.experimental["server.channels"].updateWechat,
+      /** @deprecated Use `client.experimental.server.channels.updateFeishu`. Removed in the next minor. */
+      updateFeishu: client.experimental["server.channels"].updateFeishu,
+      /** @deprecated Use `client.experimental.server.channels.addUser`. Removed in the next minor. */
+      addUser: client.experimental["server.channels"].addUser,
+      /** @deprecated Use `client.experimental.server.channels.removeUser`. Removed in the next minor. */
+      removeUser: client.experimental["server.channels"].removeUser,
+      /** @deprecated Use `client.experimental.server.channels.wechatQrStart`. Removed in the next minor. */
+      wechatQrStart: client.experimental["server.channels"].wechatQrStart,
+      /** @deprecated Use `client.experimental.server.channels.wechatQrPoll`. Removed in the next minor. */
+      wechatQrPoll: client.experimental["server.channels"].wechatQrPoll,
+      /** @deprecated Use `client.experimental.server.channels.wechatLogout`. Removed in the next minor. */
+      wechatLogout: client.experimental["server.channels"].wechatLogout,
     },
     /** @deprecated Use `client.experimental.rules`. Removed in the next minor. */
     rules: {

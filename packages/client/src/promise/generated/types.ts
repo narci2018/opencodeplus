@@ -4976,6 +4976,211 @@ export type ExperimentalNetworkSubscriptionsTestOutput = {
   }>
 }
 
+export type ExperimentalServerChannelsStatusOutput = {
+  store: {
+    wechat: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      botToken: string | null
+      botId: string | null
+      baseUrl: string
+      updatesBuf: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    feishu: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      appId: string
+      appSecret: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    recentVisitors: Array<{ platform: "wechat" | "feishu"; userId: string; lastMessage: string; timestamp: string }>
+  }
+  wechatStatus: { running: boolean; lastError: string | null }
+  feishuStatus: { running: boolean; lastError: string | null }
+}
+
+export type ExperimentalServerChannelsUpdateWechatInput = {
+  readonly enabled?: boolean | undefined
+  readonly allowlistOnly?: boolean | undefined
+  readonly allowedUsers?: ReadonlyArray<string> | undefined
+  readonly defaultProjectId?: string | null | undefined
+  readonly autoPermission?: boolean | undefined
+}
+
+export type ExperimentalServerChannelsUpdateWechatOutput = {
+  store: {
+    wechat: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      botToken: string | null
+      botId: string | null
+      baseUrl: string
+      updatesBuf: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    feishu: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      appId: string
+      appSecret: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    recentVisitors: Array<{ platform: "wechat" | "feishu"; userId: string; lastMessage: string; timestamp: string }>
+  }
+  wechatStatus: { running: boolean; lastError: string | null }
+  feishuStatus: { running: boolean; lastError: string | null }
+}
+
+export type ExperimentalServerChannelsUpdateFeishuInput = {
+  readonly enabled?: boolean | undefined
+  readonly allowlistOnly?: boolean | undefined
+  readonly allowedUsers?: ReadonlyArray<string> | undefined
+  readonly appId?: string | undefined
+  readonly appSecret?: string | undefined
+  readonly defaultProjectId?: string | null | undefined
+  readonly autoPermission?: boolean | undefined
+}
+
+export type ExperimentalServerChannelsUpdateFeishuOutput = {
+  store: {
+    wechat: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      botToken: string | null
+      botId: string | null
+      baseUrl: string
+      updatesBuf: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    feishu: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      appId: string
+      appSecret: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    recentVisitors: Array<{ platform: "wechat" | "feishu"; userId: string; lastMessage: string; timestamp: string }>
+  }
+  wechatStatus: { running: boolean; lastError: string | null }
+  feishuStatus: { running: boolean; lastError: string | null }
+}
+
+export type ExperimentalServerChannelsAddUserInput = { readonly platform: "wechat" | "feishu"; readonly userId: string }
+
+export type ExperimentalServerChannelsAddUserOutput = {
+  store: {
+    wechat: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      botToken: string | null
+      botId: string | null
+      baseUrl: string
+      updatesBuf: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    feishu: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      appId: string
+      appSecret: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    recentVisitors: Array<{ platform: "wechat" | "feishu"; userId: string; lastMessage: string; timestamp: string }>
+  }
+  wechatStatus: { running: boolean; lastError: string | null }
+  feishuStatus: { running: boolean; lastError: string | null }
+}
+
+export type ExperimentalServerChannelsRemoveUserInput = {
+  readonly platform: "wechat" | "feishu"
+  readonly userId: string
+}
+
+export type ExperimentalServerChannelsRemoveUserOutput = {
+  store: {
+    wechat: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      botToken: string | null
+      botId: string | null
+      baseUrl: string
+      updatesBuf: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    feishu: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      appId: string
+      appSecret: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    recentVisitors: Array<{ platform: "wechat" | "feishu"; userId: string; lastMessage: string; timestamp: string }>
+  }
+  wechatStatus: { running: boolean; lastError: string | null }
+  feishuStatus: { running: boolean; lastError: string | null }
+}
+
+export type ExperimentalServerChannelsWechatQrStartOutput = { qrcode: string; qrDataUrl: string; qrContent: string }
+
+export type ExperimentalServerChannelsWechatQrPollInput = { readonly qrcode: string }
+
+export type ExperimentalServerChannelsWechatQrPollOutput = {
+  status: "waiting" | "scanned" | "confirmed" | "expired"
+  botToken?: string | undefined
+  botId?: string | undefined
+  userId?: string | undefined
+  baseUrl?: string | undefined
+}
+
+export type ExperimentalServerChannelsWechatLogoutOutput = {
+  store: {
+    wechat: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      botToken: string | null
+      botId: string | null
+      baseUrl: string
+      updatesBuf: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    feishu: {
+      enabled: boolean
+      allowlistOnly: boolean
+      allowedUsers: Array<string>
+      appId: string
+      appSecret: string
+      defaultProjectId: string | null
+      autoPermission: boolean
+    }
+    recentVisitors: Array<{ platform: "wechat" | "feishu"; userId: string; lastMessage: string; timestamp: string }>
+  }
+  wechatStatus: { running: boolean; lastError: string | null }
+  feishuStatus: { running: boolean; lastError: string | null }
+}
+
 export type ExperimentalRulesFilesInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined
 }
@@ -5274,6 +5479,45 @@ export type NetworkSubscriptionsTestInput = ExperimentalNetworkSubscriptionsTest
 
 /** @deprecated Use `ExperimentalNetworkSubscriptionsTestOutput`. Removed in the next minor. */
 export type NetworkSubscriptionsTestOutput = ExperimentalNetworkSubscriptionsTestOutput
+
+/** @deprecated Use `ExperimentalServerChannelsStatusOutput`. Removed in the next minor. */
+export type ServerChannelsStatusOutput = ExperimentalServerChannelsStatusOutput
+
+/** @deprecated Use `ExperimentalServerChannelsUpdateWechatInput`. Removed in the next minor. */
+export type ServerChannelsUpdateWechatInput = ExperimentalServerChannelsUpdateWechatInput
+
+/** @deprecated Use `ExperimentalServerChannelsUpdateWechatOutput`. Removed in the next minor. */
+export type ServerChannelsUpdateWechatOutput = ExperimentalServerChannelsUpdateWechatOutput
+
+/** @deprecated Use `ExperimentalServerChannelsUpdateFeishuInput`. Removed in the next minor. */
+export type ServerChannelsUpdateFeishuInput = ExperimentalServerChannelsUpdateFeishuInput
+
+/** @deprecated Use `ExperimentalServerChannelsUpdateFeishuOutput`. Removed in the next minor. */
+export type ServerChannelsUpdateFeishuOutput = ExperimentalServerChannelsUpdateFeishuOutput
+
+/** @deprecated Use `ExperimentalServerChannelsAddUserInput`. Removed in the next minor. */
+export type ServerChannelsAddUserInput = ExperimentalServerChannelsAddUserInput
+
+/** @deprecated Use `ExperimentalServerChannelsAddUserOutput`. Removed in the next minor. */
+export type ServerChannelsAddUserOutput = ExperimentalServerChannelsAddUserOutput
+
+/** @deprecated Use `ExperimentalServerChannelsRemoveUserInput`. Removed in the next minor. */
+export type ServerChannelsRemoveUserInput = ExperimentalServerChannelsRemoveUserInput
+
+/** @deprecated Use `ExperimentalServerChannelsRemoveUserOutput`. Removed in the next minor. */
+export type ServerChannelsRemoveUserOutput = ExperimentalServerChannelsRemoveUserOutput
+
+/** @deprecated Use `ExperimentalServerChannelsWechatQrStartOutput`. Removed in the next minor. */
+export type ServerChannelsWechatQrStartOutput = ExperimentalServerChannelsWechatQrStartOutput
+
+/** @deprecated Use `ExperimentalServerChannelsWechatQrPollInput`. Removed in the next minor. */
+export type ServerChannelsWechatQrPollInput = ExperimentalServerChannelsWechatQrPollInput
+
+/** @deprecated Use `ExperimentalServerChannelsWechatQrPollOutput`. Removed in the next minor. */
+export type ServerChannelsWechatQrPollOutput = ExperimentalServerChannelsWechatQrPollOutput
+
+/** @deprecated Use `ExperimentalServerChannelsWechatLogoutOutput`. Removed in the next minor. */
+export type ServerChannelsWechatLogoutOutput = ExperimentalServerChannelsWechatLogoutOutput
 
 /** @deprecated Use `ExperimentalRulesFilesInput`. Removed in the next minor. */
 export type RulesFilesInput = ExperimentalRulesFilesInput

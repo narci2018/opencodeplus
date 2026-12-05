@@ -25,6 +25,7 @@ import { IntegrationHandler } from "./handlers/integration"
 import { WebSearchHandler } from "./handlers/websearch"
 import { UsageHandler } from "./handlers/usage"
 import { NetworkHandler } from "./handlers/network"
+import { ChannelsHandler } from "./handlers/channels"
 import { McpHandler } from "./handlers/mcp"
 import { CredentialHandler } from "./handlers/credential"
 import { ProjectHandler } from "./handlers/project"
@@ -53,6 +54,7 @@ export const handlers = Layer.mergeAll(
   WebSearchHandler,
   UsageHandler,
   NetworkHandler,
+  ChannelsHandler,
   McpHandler,
   CredentialHandler,
   ProjectHandler,
