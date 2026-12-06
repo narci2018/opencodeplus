@@ -8,6 +8,7 @@ Release notes for OpenCode V2, newest first.
 
 #### Bug fixes
 
+- Fixed WeChat and Feishu remote control replying with an outdated assistant message from earlier in the session (`sessions.messages` defaults to descending order, so `slice(beforeCount)` grabbed the oldest messages instead of the newest turn). `ChannelManager.executePrompt` now passes an explicit `userMessageID` and extracts only assistant messages newer than that `userMessageID`, and `/history` reverses the newest `count` messages into chronological order.
 - Resolved `computer-use` MCP server showing "Failed" with `NotFound: ChildProcess.spawn (B:/~BUN/root/open-computer-use-*.exe mcp)` on Windows by extracting embedded Bun virtual binaries to physical disk paths (`%TEMP%/opencode-computer-use/bin/.../open-computer-use.exe`) with executable permissions and fallback resolution.
 - Fixed agent persona persistence bleeding when switching primary agents in ongoing sessions:
   - Preserved session continuity while eliminating identity confusion: instead of silently dropping `agent-switched` events from context, emitted an explicit transition notice (`[System Notice: The active agent was switched from "${previous}" to "${agent}". From this turn forward, you represent the "${agent}" agent.]`) so the LLM clearly recognizes the role boundary.

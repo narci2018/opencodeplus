@@ -10,6 +10,7 @@ import { Permission } from "../permission.js"
 import { Project } from "../project.js"
 import { Session } from "../session.js"
 import { SessionExecution } from "../session/execution.js"
+import { SessionMessage } from "../session/message.js"
 import { SessionSchema } from "../session/schema.js"
 import { ChannelConfig, type ChannelPlatform, type ChannelsStore } from "./config.js"
 import { FeishuBridge, type FeishuCardAction, type IncomingFeishuMessage } from "./feishu.js"
@@ -326,8 +327,10 @@ export const layer = Layer.effect(
             const proj = yield* resolveActiveProject(platform, userId)
             if (!proj) return "暂无可用项目。"
             const sess = yield* resolveActiveSession(platform, userId, proj)
-            const msgs = yield* sessions.messages({ sessionID: sess.id }).pipe(Effect.orElseSucceed(() => []))
-            const recent = msgs.slice(-count)
+            const msgs = yield* sessions
+              .messages({ sessionID: sess.id, order: "desc", limit: count })
+              .pipe(Effect.orElseSucceed(() => []))
+            const recent = [...msgs].reverse()
             if (recent.length === 0) return "当前会话暂无消息记录。"
             return recent
               .map((m) => {
@@ -467,12 +470,12 @@ export const layer = Layer.effect(
       let feishuCardId: string | null = null
 
       try {
+        const userMessageID = SessionMessage.ID.create()
         const resolved = await runPromise(
           Effect.gen(function* () {
             const proj = yield* resolveActiveProject(platform, userId)
             if (!proj) return undefined
             const sess = yield* resolveActiveSession(platform, userId, proj)
-            const beforeMsgs = yield* sessions.messages({ sessionID: sess.id }).pipe(Effect.orElseSucceed(() => []))
             const route = ChannelConfig.getUserRoute(platform, userId)
             const slash = route.model?.indexOf("/") ?? -1
             const modelRef =
@@ -485,12 +488,13 @@ export const layer = Layer.effect(
 
             yield* sessions.prompt({
               sessionID: sess.id,
+              id: userMessageID,
               text,
               ...(route.agent ? { agent: route.agent as never } : {}),
               ...(modelRef ? { model: modelRef } : {}),
             })
 
-            return { proj, sess, beforeCount: beforeMsgs.length }
+            return { proj, sess }
           }),
         )
 
@@ -558,9 +562,12 @@ export const layer = Layer.effect(
         }
 
         const afterMsgs = await runPromise(
-          sessions.messages({ sessionID: resolved.sess.id }).pipe(Effect.orElseSucceed(() => [])),
+          sessions.messages({ sessionID: resolved.sess.id, order: "desc", limit: 50 }).pipe(Effect.orElseSucceed(() => [])),
         )
-        const newAssistantMsgs = afterMsgs.slice(resolved.beforeCount).filter((m) => m.type === "assistant")
+        const userIndex = afterMsgs.findIndex((m) => m.id === userMessageID)
+        // `afterMsgs` is newest-first; messages before `userIndex` (reversed) are the assistant replies to this prompt.
+        const turnMessages = userIndex >= 0 ? afterMsgs.slice(0, userIndex).reverse() : afterMsgs.slice(0, 1)
+        const newAssistantMsgs = turnMessages.filter((m) => m.type === "assistant")
 
         const replyText =
           newAssistantMsgs
