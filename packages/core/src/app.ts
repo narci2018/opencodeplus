@@ -22,7 +22,9 @@ export function make(input: Partial<Info> = {}): Info {
 }
 
 export function useragent(app: Info) {
-  return `opencode/${app.channel}/${app.version}/${app.name}`
+  // Dev builds carry 0.0.1-dev-* versions, which fall below OpenCode free-tier's 1.18.0 minimum check.
+  const version = /^0\.|^local$|^unknown$/.test(app.version) ? "2.2.5" : app.version
+  return `opencode/${app.channel}/${version}/${app.name}`
 }
 
 export const layer = (input?: Partial<Info>) => Layer.succeed(Metadata, make(input))

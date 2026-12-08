@@ -8,6 +8,7 @@ Release notes for OpenCode V2, newest first.
 
 #### Bug fixes
 
+- Fixed `OpenCode 1.18.0 or newer is required to use the free tier` error on dev/release builds (`0.0.1-dev-*`) by normalizing pre-1.0/local versions in `App.useragent` to `2.2.5`.
 - Fixed WeChat and Feishu remote control replying with an outdated assistant message from earlier in the session (`sessions.messages` defaults to descending order, so `slice(beforeCount)` grabbed the oldest messages instead of the newest turn). `ChannelManager.executePrompt` now passes an explicit `userMessageID` and extracts only assistant messages newer than that `userMessageID`, and `/history` reverses the newest `count` messages into chronological order.
 - Resolved `computer-use` MCP server showing "Failed" with `NotFound: ChildProcess.spawn (B:/~BUN/root/open-computer-use-*.exe mcp)` on Windows by extracting embedded Bun virtual binaries to physical disk paths (`%TEMP%/opencode-computer-use/bin/.../open-computer-use.exe`) with executable permissions and fallback resolution.
 - Fixed agent persona persistence bleeding when switching primary agents in ongoing sessions:
@@ -66,6 +67,7 @@ Release notes for OpenCode V2, newest first.
 
 #### Bug fixes
 
+- Enabled the composer agent selector dropdown by default (`defaultSettings.general.showCustomAgents: true`) so fresh installations on new PCs display all built-in and custom agents immediately.
 - Fixed `Error: Server context must be used within a context provider` when opening the "网络设置" (Network Settings) tab by wrapping `SettingsNetwork` inside `<ServerProvider conn={server}>` in `packages/app/src/settings/shell.tsx` with an unavailable-server fallback.
 - Fixed the session model picker's provider headers ignoring clicks, so collapsing a provider's models never worked: the toggle stored the inverted flag, leaving the group permanently expanded. A collapsed provider now hides all of its models (the header stays clickable to expand them again), and a regression test covers the toggle round-trip.
 - Fixed SubAgents settings tab list overflowing and clipping: enabled responsive flex wrapping (`flex-wrap: wrap !important`, `height: auto !important`, `overflow: visible !important`, `gap: 8px 6px !important`) and eliminated fixed line constraints, ensuring all 8 subagent suite tabs (内置, 反重力, TRAE, Claude, Codex, DSH, ZCode, 其他) wrap seamlessly and remain fully visible and clickable even in narrow windows.
