@@ -10,9 +10,20 @@ export const committedSnapshot = new URL("../src/models-dev/snapshot.txt", impor
 export async function fetchModelsSnapshot() {
   const source = process.env.OPENCODE_MODELS_URL || "https://models.opencode.ai"
   const url = `${source}${ModelsDev.catalogPath}`
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) })
-  if (!response.ok) throw new Error(`${url} returned ${response.status} ${response.statusText}`)
-  return validateModelsSnapshot(trim(await response.text()))
+  let lastError: unknown
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(30_000) })
+      if (!response.ok) throw new Error(`${url} returned ${response.status} ${response.statusText}`)
+      return validateModelsSnapshot(trim(await response.text()))
+    } catch (error) {
+      lastError = error
+      if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 2000))
+    }
+  }
+  console.warn(`Failed to fetch ${url} after 3 attempts (${lastError}); falling back to committed snapshot.`)
+  const fallbackText = await Bun.file(committedSnapshot).text()
+  return validateModelsSnapshot(fallbackText)
 }
 
 // Model fields opencode never reads. Dropping them keeps the bundled copy small; every
