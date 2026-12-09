@@ -67,6 +67,7 @@ Release notes for OpenCode V2, newest first.
 
 #### Bug fixes
 
+- Fixed composer agent selector staying hidden on upgraded installations with cached `showCustomAgents: false` in `settings.v3` by also showing the agent selector whenever more than 2 primary agents are available (`list().length > 2` in `packages/app/src/providers/models/selection.tsx`).
 - Enabled the composer agent selector dropdown by default (`defaultSettings.general.showCustomAgents: true`) so fresh installations on new PCs display all built-in and custom agents immediately.
 - Fixed `Error: Server context must be used within a context provider` when opening the "网络设置" (Network Settings) tab by wrapping `SettingsNetwork` inside `<ServerProvider conn={server}>` in `packages/app/src/settings/shell.tsx` with an unavailable-server fallback.
 - Fixed the session model picker's provider headers ignoring clicks, so collapsing a provider's models never worked: the toggle stored the inverted flag, leaving the group permanently expanded. A collapsed provider now hides all of its models (the header stays clickable to expand them again), and a regression test covers the toggle round-trip.
